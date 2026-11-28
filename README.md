@@ -4,10 +4,29 @@
 
 - **Track** · Reactive Omni Buildathon, Every Second Counts
 - **Networks** · Base Sepolia 84532 → Reactive Lasna 5318007 → Unichain Sepolia 1301
+- **Judge site** · [FillHedge trading desk](https://fillhedge.vercel.app/app) · [Receipt lookup](https://fillhedge.vercel.app/evidence)
 - **Deployment and addresses** · [Generated deployment manifest](web/deployments.json)
 - **Design** · [Product-specific landing and app brief](docs/ui-spec.md)
 
 The manifest contains the contracts, seed transactions, and pool address after deployment. An empty manifest puts the UI in preview mode. The deployment script publishes addresses after verifying pool liquidity, token reserves, and callback wiring.
+
+| Network | Deployed contract |
+| --- | --- |
+| Base Sepolia | [Quote desk](https://sepolia.basescan.org/address/0xE75abEd00b16895ECD7ef8A4f52c2Eb24482cd12) |
+| Reactive Lasna | [Hedge reactor](https://lasna.reactscan.net/address/0xDc78cc0d3037E7B808649B6a8e38eaa3BC93486a) |
+| Unichain Sepolia | [Hedge vault](https://unichain-sepolia.blockscout.com/address/0x0aDbE6F42EE533209b7F208c1ECF310459691E46) · [Seeded Uniswap v3 pool](https://unichain-sepolia.blockscout.com/address/0xa80004f56fAEe5c123165be97578C44Fa692f318) |
+
+## Live smoke runs
+
+Three funded fills used the same contracts as the trading desk. The tight-cap callback recorded a refusal with zero hedge spend.
+
+| Scenario | Base | Lasna | Unichain | Settlement | Base-to-Unichain block delta |
+| --- | --- | --- | --- | --- | --- |
+| Standard buyback 1 | [Sale](https://sepolia.basescan.org/tx/0x102584f6d53e5e5805f2805a93e5384fd8e88cd356690994f3ba7ad46feb64fb) | [Request](https://lasna.reactscan.net/tx/0x60bb682a4fb2b7d20bdd14e64b5acfe7f6c3ded553aebda4b314d11361edd2e6) | [Result](https://unichain-sepolia.blockscout.com/tx/0x4d778299733ad9856b5c8ec456b7e211d7efdf17764a789d4782a8f688c7a0a7) | 1 DemoETH bought, 2,006.218678 DemoUSD spent | 2 s |
+| Standard buyback 2 | [Sale](https://sepolia.basescan.org/tx/0x82a2af0eab711fb3bffc2f3a60d1b5ec3dcbcd557911de83cc97e176c7fef0c2) | [Request](https://lasna.reactscan.net/tx/0x39ad0a53ec9743b0fcf9ae73aebf2c03db9a757a7709af1f54a3b6dacee091dd) | [Result](https://unichain-sepolia.blockscout.com/tx/0x23af3a2ef166307769aa775ac7d6c94ea1d78ded7d889631c431e89bba2e6f5f) | 1 DemoETH bought, 2,006.620002 DemoUSD spent | 3 s |
+| Tight spending cap | [Sale](https://sepolia.basescan.org/tx/0xe5cd62adcb834e74d45417a735ed58e7bb25e3b36bb2abdd5a16a58250baaba2) | [Request](https://lasna.reactscan.net/tx/0x78ebef9bf52935a0dbfb9dd6ef1b0975cddc2079a0aa0fae80bf36d6bbb360b9) | [Result](https://unichain-sepolia.blockscout.com/tx/0xb02c3e48bc0359550657733f5261d97899e61315a3691455c7d23ef8a23283f7) | 0 DemoETH bought, 0 DemoUSD spent | 2 s |
+
+The [raw three-run report](evidence/smoke.json) retains cross-chain timestamps and RPC observation times. These are smoke tests. The block clocks have different granularity and can skew.
 
 ## Who needs it
 

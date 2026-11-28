@@ -8,7 +8,7 @@ import { envAmount, envInteger, fileLock, infra, readJson, verifyNetworks, viem,
 import { deskAbi, quoteHedge, readDeployments, verifyPeriphery } from './lib/protocol.mjs';
 import { classifyTrial, summarizeTrials } from './lib/results.mjs';
 import { initialSqrtPriceX96 } from './lib/pool-price.mjs';
-import { deploymentJournal } from './lib/transactions.mjs';
+import { deploymentJournal, signTransaction } from './lib/transactions.mjs';
 
 test('encodes the pool price from ERC-20 units in either token order', () => {
   const q96 = 2n ** 96n;
@@ -18,6 +18,29 @@ test('encodes the pool price from ERC-20 units in either token order', () => {
     const sqrt = initialSqrtPriceX96(unit0, unit1);
     assert.ok(sqrt * sqrt * unit0 <= q96 * q96 * unit1);
     assert.ok((sqrt + 1n) ** 2n * unit0 > q96 * q96 * unit1);
+  }
+});
+
+test('signs Lasna type-2 transactions with its minimum priority fee', async () => {
+  const account = { address: viem.zeroAddress };
+  for (const [id, tip, expectedTip, expectedCap] of [
+    [5318007, undefined, 1n, 240_000_000_001n],
+    [5318007, 0n, 1n, 240_000_000_001n],
+    [5318007, 5n, 5n, 240_000_000_000n],
+    [84532, 0n, 0n, 240_000_000_000n],
+  ]) {
+    const prepared = { nonce: 0, maxFeePerGas: 240_000_000_000n, maxPriorityFeePerGas: tip };
+    const wallet = {
+      account, chain: { id },
+      prepareTransactionRequest: async () => prepared,
+      async signTransaction(signed) {
+        assert.equal(signed.maxPriorityFeePerGas, expectedTip);
+        assert.equal(signed.maxFeePerGas, expectedCap);
+        return '0x1234';
+      },
+    };
+    await signTransaction(wallet, {});
+    assert.equal(prepared.maxPriorityFeePerGas, tip);
   }
 });
 

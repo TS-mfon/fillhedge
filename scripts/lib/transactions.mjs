@@ -1,8 +1,14 @@
-import { errorText, plain, readJson, viem, writeJson } from './operator.mjs';
+import { chainIds, errorText, plain, readJson, viem, writeJson } from './operator.mjs';
 
 export async function signTransaction(wallet, request) {
   const prepared = await wallet.prepareTransactionRequest({ ...request, account: wallet.account });
-  const serialized = await wallet.signTransaction(prepared);
+  const needsLasnaTip = wallet.chain?.id === chainIds.lasna && prepared.maxFeePerGas !== undefined &&
+    (prepared.maxPriorityFeePerGas ?? 0n) === 0n;
+  // Lasna rejects type-2 transactions with a zero tip, including RPC-prepared values.
+  const transaction = needsLasnaTip ? {
+    ...prepared, maxPriorityFeePerGas: 1n, maxFeePerGas: prepared.maxFeePerGas + 1n,
+  } : prepared;
+  const serialized = await wallet.signTransaction(transaction);
   return { serialized, transactionHash: viem.keccak256(serialized), nonce: prepared.nonce, sender: wallet.account.address };
 }
 

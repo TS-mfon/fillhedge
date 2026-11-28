@@ -1,0 +1,384 @@
+{
+  "mode": "live_testnet",
+  "schemaVersion": 1,
+  "startedAt": "2026-11-28T22:25:14.835Z",
+  "finishedAt": "2026-11-28T22:27:55.491Z",
+  "plannedTrials": 3,
+  "scenarios": [
+    0,
+    0,
+    1
+  ],
+  "buyer": "0x8347bcaaA74cD523affd1494fC8604708d1A7452",
+  "buyerApprovalTransaction": "0xfc66e8b19e150d0c402dbfd1e0bafedd080102467e92a9752e3ca5049de4eab8",
+  "deployments": {
+    "base": {
+      "demoEth": "0x0aDbE6F42EE533209b7F208c1ECF310459691E46",
+      "demoUsd": "0xB02eE68e815E839c7e2f24078cD030985EBD45d7",
+      "desk": "0xE75abEd00b16895ECD7ef8A4f52c2Eb24482cd12",
+      "startBlock": "64908528",
+      "chainId": 84532,
+      "sponsor": "0xa8455cB43ab679d35DeE294Df549092424841Ef6",
+      "benchmarkBuyer": "0x8347bcaaA74cD523affd1494fC8604708d1A7452"
+    },
+    "lasna": {
+      "reactor": "0xDc78cc0d3037E7B808649B6a8e38eaa3BC93486a",
+      "startBlock": "9488459",
+      "chainId": 5318007,
+      "system": "0x8888888888888888888888888888888888888888"
+    },
+    "unichain": {
+      "demoEth": "0xDc78cc0d3037E7B808649B6a8e38eaa3BC93486a",
+      "demoUsd": "0xBc42E0d91dB7dfd2AfFd368B21f0A9d2B041A415",
+      "vault": "0x0aDbE6F42EE533209b7F208c1ECF310459691E46",
+      "pool": "0xa80004f56fAEe5c123165be97578C44Fa692f318",
+      "startBlock": "69051798",
+      "chainId": 1301,
+      "fee": 3000,
+      "callbackProxy": "0x775c9B990ADe401060B78D0e98684eEf8d2466C1",
+      "factory": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+      "quoter": "0x6Dd37329A1A225a6Fca658265D460423DCafBF89",
+      "router": "0xd1AAE39293221B77B0C71fBD6dCb7Ea29Bb5B166",
+      "positionManager": "0xB7F724d6dDDFd008eFf5cc2834edDE5F9eF0d075"
+    },
+    "fundingAtVerification": {
+      "reactorNative": {
+        "balance": "750000000000000000",
+        "reserves": "0"
+      },
+      "vaultNative": {
+        "balance": "100000000000000",
+        "reserves": "0"
+      },
+      "vaultDemoUsd": "100000000000",
+      "v3ExactOutputQuoteDemoUsd": "2006218678"
+    },
+    "transactions": {
+      "base-demo-eth": "0xf4e0f56b665524f176b2dedee554815b0a53c38c3179d528e6f32e46cf0bb602",
+      "base-demo-usd": "0x444640fb1de8a8f17782de07b52eb5a329810bccc18007cbb22f550ff4b094cc",
+      "base-quote-desk": "0x7323e0910ebe51bb28c290b4234ed15131a28626b386f8b00b95f22b3e0d2135",
+      "base-desk-eth-1": "0x36a095d36bfee1b9d1a8f22d79eac66edec398c39ecac175e002a4cdffa18f01",
+      "base-desk-usd-1": "0x810c1ae8cb2f9718e6064bcf4af7dfae5ed786f33946e2191f62dd38f70bbbe8",
+      "base-benchmark-gas-1": "0x24cb441b81ec7e8d742ed67fc294d96b8a1a9000fb8d2571d15b6c3e38cd89dd",
+      "base-benchmark-usd-1": "0x197d5e59718dc9edc63dec122cf4cfff3bfa343a3581aca81d8c14ddf78158a7",
+      "lasna-reactor": "0xf02be6da7e3e2444ae9fbc75f1b8fd7409807dff979ab3af3b7a96505d6039c9",
+      "unichain-demo-eth": "0xe43cd56f521563e5cb69c7a29b266206660c66dd385546c5c23585bd51b9d979",
+      "unichain-demo-usd": "0x86b55e06ffc25db68cd1171bb919a62acb7e05b8d4bf496ece9f89ec8f1db345",
+      "unichain-hedge-vault": "0xfb6b843311fd946927b364628b07fddc01993605ab77106114cb0f6d7e9cbbb0",
+      "unichain-vault-usd-1": "0xafeda842720ef46f410f3bd721d2dd3a712c722de9d8afeae4c45a7ace01cf23",
+      "unichain-init-pool": "0x9d43e9e48b533a2714057b3d61e62a6e51df371695d48de97063cb69cbce1dbe",
+      "unichain-pool-token0-1": "0x54bd2c0bee6b50933e587a0d309ac8d8c3f3a16216b4dbdef8889a20316eb2c4",
+      "unichain-pool-token1-1": "0x854d6f5d88fac16e5af045f1510b3d25fc2cfd701349161e2b5a605996e8f5c4",
+      "unichain-pool-approval0-1": "0x5de82912107b52ab7e46ff999c4b28496c8d2060fd145ac0e7dfe094d8147154",
+      "unichain-pool-approval1-1": "0x49921428b04b3e76d25015b7afa0a2a8b4a64411eb0c0370420a5ff715009ce4",
+      "unichain-seed-pool": "0x2a6eff00125cf412feceaf9aa92a2e06e03777806053559768f6b0e1a917792c",
+      "unichain-reprice-usd-1": "0xdeac0d314d4b95d000905e4fc6454dd1216cc5f8837577a1be7383e8cd806076",
+      "lasna-set-callback": "0x12fc03593919082dd13d7d182768c90a415751ba81f7d0ab9c759cbc2ce27a95",
+      "base-sponsor-gas-1": "0x98e21a0f306ef24a0dfa1a1a3850cfce18e8fa2f28bb19695cfe273c0b66c341",
+      "base-sponsor-usd-1": "0xb2d36c25aceb8ccb63c09511d1b0cfd47812d0b5dc9502bfa8350c147b4710cb",
+      "base-sponsor-approval-1": "0x77c483f3b1b6a2e9204428785249a832f4840006425629af33c99fb3347890e8"
+    }
+  },
+  "timeoutMs": 180000,
+  "pollMs": 1000,
+  "trials": [
+    {
+      "index": 1,
+      "scenario": 0,
+      "startedAt": "2026-11-28T22:25:14.839Z",
+      "transactionHash": "0x102584f6d53e5e5805f2805a93e5384fd8e88cd356690994f3ba7ad46feb64fb",
+      "scanFrom": {
+        "lasna": "9489009",
+        "unichain": "69052285"
+      },
+      "submittedAt": "2026-11-28T22:25:24.028Z",
+      "finishedAt": "2026-11-28T22:26:02.823Z",
+      "base": {
+        "status": "observed",
+        "blockHash": "0x4af95ca4352e26b33852049717f0fd63e4e38cd99fa59f870db161aca399e420",
+        "blockNumber": "64914281",
+        "transactionHash": "0x102584f6d53e5e5805f2805a93e5384fd8e88cd356690994f3ba7ad46feb64fb",
+        "gasUsed": "118555",
+        "logIndex": 2,
+        "event": {
+          "fillId": "0x664e0976401de80e74765c6c79aec64befccef6fbe589eb76ab8e6975b1994d3",
+          "buyer": "0x8347bcaaA74cD523affd1494fC8604708d1A7452",
+          "scenario": 0,
+          "amountOut": "1000000000000000000",
+          "saleProceeds": "2050000000",
+          "maxSpend": "2030000000",
+          "deadline": "1795904735"
+        },
+        "observedAt": "2026-11-28T22:25:29.209Z",
+        "observedAfterSubmitMs": 5181,
+        "polls": 1,
+        "errors": 0,
+        "blockTimestamp": "1795904725"
+      },
+      "lasna": {
+        "status": "observed",
+        "blockHash": "0xab99b6a7df95ca0930a288bf9a5ae289f94dda61443999081693975c5c1603cf",
+        "blockNumber": "9489020",
+        "transactionHash": "0x60bb682a4fb2b7d20bdd14e64b5acfe7f6c3ded553aebda4b314d11361edd2e6",
+        "logIndex": 3,
+        "event": {
+          "fillId": "0x664e0976401de80e74765c6c79aec64befccef6fbe589eb76ab8e6975b1994d3",
+          "originTxHash": "0x102584f6d53e5e5805f2805a93e5384fd8e88cd356690994f3ba7ad46feb64fb",
+          "amountOut": "1000000000000000000",
+          "maxSpend": "2030000000",
+          "deadline": "1795904735"
+        },
+        "observedAt": "2026-11-28T22:25:29.212Z",
+        "observedAfterSubmitMs": 5183,
+        "polls": 1,
+        "errors": 0,
+        "blockTimestamp": "1795904724"
+      },
+      "unichain": {
+        "status": "observed",
+        "blockHash": "0xcf3e77b9934158653cb0357756a0fa47e0d668c04db01972c5ceebb3424f5b47",
+        "blockNumber": "69052299",
+        "transactionHash": "0x4d778299733ad9856b5c8ec456b7e211d7efdf17764a789d4782a8f688c7a0a7",
+        "logIndex": 5,
+        "event": {
+          "fillId": "0x664e0976401de80e74765c6c79aec64befccef6fbe589eb76ab8e6975b1994d3",
+          "originTxHash": "0x102584f6d53e5e5805f2805a93e5384fd8e88cd356690994f3ba7ad46feb64fb",
+          "outcome": 1,
+          "amountBought": "1000000000000000000",
+          "amountSpent": "2006218678"
+        },
+        "observedAt": "2026-11-28T22:25:38.503Z",
+        "observedAfterSubmitMs": 14475,
+        "polls": 2,
+        "errors": 0,
+        "blockTimestamp": "1795904727"
+      },
+      "outcome": "executed"
+    },
+    {
+      "index": 2,
+      "scenario": 0,
+      "startedAt": "2026-11-28T22:26:02.826Z",
+      "transactionHash": "0x82a2af0eab711fb3bffc2f3a60d1b5ec3dcbcd557911de83cc97e176c7fef0c2",
+      "scanFrom": {
+        "lasna": "9489085",
+        "unichain": "69052340"
+      },
+      "submittedAt": "2026-11-28T22:26:53.945Z",
+      "finishedAt": "2026-11-28T22:27:13.362Z",
+      "base": {
+        "status": "observed",
+        "blockHash": "0x3dcec5479a42b1b2565763b73e2cfb19dc4b851612f399c37dc632b5ad4c2651",
+        "blockNumber": "64914740",
+        "transactionHash": "0x82a2af0eab711fb3bffc2f3a60d1b5ec3dcbcd557911de83cc97e176c7fef0c2",
+        "gasUsed": "67255",
+        "logIndex": 2,
+        "event": {
+          "fillId": "0xd83ee3f41b41d0a3d4cc2b69baa7650a3a05232bcd4de6bbc541c03896638ad6",
+          "buyer": "0x8347bcaaA74cD523affd1494fC8604708d1A7452",
+          "scenario": 0,
+          "amountOut": "1000000000000000000",
+          "saleProceeds": "2050000000",
+          "maxSpend": "2030000000",
+          "deadline": "1795904826"
+        },
+        "observedAt": "2026-11-28T22:27:00.939Z",
+        "observedAfterSubmitMs": 6995,
+        "polls": 1,
+        "errors": 0,
+        "blockTimestamp": "1795904816"
+      },
+      "lasna": {
+        "status": "observed",
+        "blockHash": "0x5d0bc4fb6493c0328b873a14c596f4489b98ff35238f7127988a6018a02867e6",
+        "blockNumber": "9489104",
+        "transactionHash": "0x39ad0a53ec9743b0fcf9ae73aebf2c03db9a757a7709af1f54a3b6dacee091dd",
+        "logIndex": 2,
+        "event": {
+          "fillId": "0xd83ee3f41b41d0a3d4cc2b69baa7650a3a05232bcd4de6bbc541c03896638ad6",
+          "originTxHash": "0x82a2af0eab711fb3bffc2f3a60d1b5ec3dcbcd557911de83cc97e176c7fef0c2",
+          "amountOut": "1000000000000000000",
+          "maxSpend": "2030000000",
+          "deadline": "1795904826"
+        },
+        "observedAt": "2026-11-28T22:27:00.941Z",
+        "observedAfterSubmitMs": 6996,
+        "polls": 1,
+        "errors": 0,
+        "blockTimestamp": "1795904815"
+      },
+      "unichain": {
+        "status": "observed",
+        "blockHash": "0x01e7f697abf235f12181ca21e87683eaa50517729d76d48d5523a79994ff9f50",
+        "blockNumber": "69052391",
+        "transactionHash": "0x23af3a2ef166307769aa775ac7d6c94ea1d78ded7d889631c431e89bba2e6f5f",
+        "logIndex": 5,
+        "event": {
+          "fillId": "0xd83ee3f41b41d0a3d4cc2b69baa7650a3a05232bcd4de6bbc541c03896638ad6",
+          "originTxHash": "0x82a2af0eab711fb3bffc2f3a60d1b5ec3dcbcd557911de83cc97e176c7fef0c2",
+          "outcome": 1,
+          "amountBought": "1000000000000000000",
+          "amountSpent": "2006620002"
+        },
+        "observedAt": "2026-11-28T22:27:11.745Z",
+        "observedAfterSubmitMs": 17801,
+        "polls": 2,
+        "errors": 0,
+        "blockTimestamp": "1795904819"
+      },
+      "outcome": "executed"
+    },
+    {
+      "index": 3,
+      "scenario": 1,
+      "startedAt": "2026-11-28T22:27:13.363Z",
+      "transactionHash": "0xe5cd62adcb834e74d45417a735ed58e7bb25e3b36bb2abdd5a16a58250baaba2",
+      "scanFrom": {
+        "lasna": "9489118",
+        "unichain": "69052404"
+      },
+      "submittedAt": "2026-11-28T22:27:32.752Z",
+      "finishedAt": "2026-11-28T22:27:55.490Z",
+      "base": {
+        "status": "observed",
+        "blockHash": "0xa373f68526d6fb57f999b1d9f76c5b314371d1fceacd39d989b8482f2b1a1764",
+        "blockNumber": "64914938",
+        "transactionHash": "0xe5cd62adcb834e74d45417a735ed58e7bb25e3b36bb2abdd5a16a58250baaba2",
+        "gasUsed": "62477",
+        "logIndex": 15,
+        "event": {
+          "fillId": "0x1dccc50b8b105b628ec430c4af1ada41f823ba12d3e373876452fd4ee1bb2e8c",
+          "buyer": "0x8347bcaaA74cD523affd1494fC8604708d1A7452",
+          "scenario": 1,
+          "amountOut": "1000000000000000000",
+          "saleProceeds": "2050000000",
+          "maxSpend": "1950000000",
+          "deadline": "1795904866"
+        },
+        "observedAt": "2026-11-28T22:27:53.496Z",
+        "observedAfterSubmitMs": 20743,
+        "polls": 2,
+        "errors": 0,
+        "blockTimestamp": "1795904856"
+      },
+      "lasna": {
+        "status": "observed",
+        "blockHash": "0x489e69f3c5e3e3894f603adcdf82085ff1030abdc0018325952667f3e1a88bca",
+        "blockNumber": "9489141",
+        "transactionHash": "0x78ebef9bf52935a0dbfb9dd6ef1b0975cddc2079a0aa0fae80bf36d6bbb360b9",
+        "logIndex": 2,
+        "event": {
+          "fillId": "0x1dccc50b8b105b628ec430c4af1ada41f823ba12d3e373876452fd4ee1bb2e8c",
+          "originTxHash": "0xe5cd62adcb834e74d45417a735ed58e7bb25e3b36bb2abdd5a16a58250baaba2",
+          "amountOut": "1000000000000000000",
+          "maxSpend": "1950000000",
+          "deadline": "1795904866"
+        },
+        "observedAt": "2026-11-28T22:27:53.498Z",
+        "observedAfterSubmitMs": 20745,
+        "polls": 2,
+        "errors": 0,
+        "blockTimestamp": "1795904855"
+      },
+      "unichain": {
+        "status": "observed",
+        "blockHash": "0x2fb322210b868a55997985c8b8cf11a7c35c5cb927c0203da28abf53fa8d02ef",
+        "blockNumber": "69052430",
+        "transactionHash": "0xb02c3e48bc0359550657733f5261d97899e61315a3691455c7d23ef8a23283f7",
+        "logIndex": 2,
+        "event": {
+          "fillId": "0x1dccc50b8b105b628ec430c4af1ada41f823ba12d3e373876452fd4ee1bb2e8c",
+          "originTxHash": "0xe5cd62adcb834e74d45417a735ed58e7bb25e3b36bb2abdd5a16a58250baaba2",
+          "outcome": 4,
+          "amountBought": "0",
+          "amountSpent": "0"
+        },
+        "observedAt": "2026-11-28T22:27:53.500Z",
+        "observedAfterSubmitMs": 20748,
+        "polls": 2,
+        "errors": 0,
+        "blockTimestamp": "1795904858"
+      },
+      "outcome": "swap_rejected"
+    }
+  ],
+  "summary": {
+    "outcomes": {
+      "executed": 2,
+      "expired": 0,
+      "insufficient_reserve": 0,
+      "swap_rejected": 1,
+      "timeout": 0,
+      "rpc_error": 0,
+      "inconsistent_evidence": 0,
+      "submission_failed": 0,
+      "origin_reverted": 0,
+      "missing_origin_event": 0
+    },
+    "timeoutsByChain": {
+      "base": 0,
+      "lasna": 0,
+      "unichain": 0
+    },
+    "observerMs": {
+      "originToReactive": {
+        "count": 3,
+        "p50": 2,
+        "p95": 2,
+        "negativeCount": 0
+      },
+      "reactiveToDestination": {
+        "count": 3,
+        "p50": 9292,
+        "p95": 10805,
+        "negativeCount": 0
+      },
+      "originToDestination": {
+        "count": 3,
+        "p50": 9294,
+        "p95": 10806,
+        "negativeCount": 0
+      },
+      "submitToDestination": {
+        "count": 3,
+        "p50": 17801,
+        "p95": 20748,
+        "negativeCount": 0
+      }
+    },
+    "blockClockSeconds": {
+      "originToReactive": {
+        "count": 3,
+        "p50": -1,
+        "p95": -1,
+        "negativeCount": 3
+      },
+      "reactiveToDestination": {
+        "count": 3,
+        "p50": 3,
+        "p95": 4,
+        "negativeCount": 0
+      },
+      "originToDestination": {
+        "count": 3,
+        "p50": 2,
+        "p95": 3,
+        "negativeCount": 0
+      }
+    },
+    "observerWithinFiveSeconds": {
+      "results": 1,
+      "executed": 0,
+      "trials": 3,
+      "resultsPercentage": 33.33,
+      "executedPercentage": 0
+    },
+    "blockClockWithinFiveSeconds": {
+      "results": 3,
+      "executed": 2,
+      "trials": 3,
+      "resultsPercentage": 100,
+      "executedPercentage": 66.67
+    }
+  }
+}
