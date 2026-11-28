@@ -1,9 +1,10 @@
 import Link from "next/link";
 
-type Route = "home" | "app" | "architecture" | "evidence";
+type Route = "home" | "app" | "maker" | "architecture" | "evidence";
 
 const pages = [
   { route: "app", href: "/app", label: "Demo" },
+  { route: "maker", href: "/maker", label: "Maker" },
   { route: "architecture", href: "/architecture", label: "Architecture" },
   { route: "evidence", href: "/evidence", label: "Evidence" },
 ] as const;

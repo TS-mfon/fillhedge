@@ -1,24 +1,39 @@
 import { TransactionReceiptNotFoundError, parseAbiItem, parseEventLogs, type Address, type Hash } from 'viem';
-import { firstBlockAtOrAfter } from './blocks';
-import { baseClient, deployment, lasnaClient, unichainClient } from './chains';
+import { expectsHedge, isHedgeOutcome, isMakerDecision, type ProofOrigin, type RunProof, type UnavailableNetwork } from '../demo-model.ts';
+import { getMakerDeployment, type MakerDeployment } from '../maker-deployment.ts';
+import { firstBlockAtOrAfter } from './blocks.ts';
+import { baseClient, deployment, lasnaClient, unichainClient } from './chains.ts';
 
 const quoteFilled = parseAbiItem('event QuoteFilled(bytes32 indexed fillId, address indexed buyer, uint8 indexed scenario, uint256 amountOut, uint256 saleProceeds, uint256 maxSpend, uint64 deadline)');
+const makerQuoteFilled = parseAbiItem('event MakerQuoteFilled(bytes32 indexed fillId, address indexed maker, uint8 indexed decision, address buyer, uint256 amountOut, uint256 saleProceeds, uint256 maxSpend, uint64 deadline, uint64 revision, uint128 minimumFill)');
 const hedgeRequested = parseAbiItem('event HedgeRequested(bytes32 indexed fillId, bytes32 indexed originTxHash, uint256 amountOut, uint256 maxSpend, uint64 deadline)');
 const hedgeResult = parseAbiItem('event HedgeResult(bytes32 indexed fillId, bytes32 indexed originTxHash, uint8 outcome, uint256 amountBought, uint256 amountSpent)');
 
-const sourceCache = new Map<Hash, Origin>();
+type ProofDeployments = { preset: MakerDeployment | null; maker: MakerDeployment | null };
+const publishedDeployments: ProofDeployments = { preset: deployment, maker: getMakerDeployment() };
+const sourceCache = new Map<string, ProofOrigin>();
 const scanPositions = new Map<string, bigint>();
-const reactiveReceipts = new Map<Hash, Receipt>();
-const callbackReceipts = new Map<Hash, CallbackReceipt>();
+const reactiveReceipts = new Map<string, NonNullable<RunProof['reactive']>>();
+const callbackReceipts = new Map<string, NonNullable<RunProof['callback']>>();
 
 class ProofError extends Error {
-  constructor(public status: number, message: string) {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
     super(message);
+    this.status = status;
   }
 }
 
-async function readOrigin(hash: Hash, desk: Address): Promise<Origin | null> {
-  const known = sourceCache.get(hash);
+function logsFrom<Log extends { address: Address }>(logs: Log[], source?: Address): Log[] {
+  if (!source) return [];
+  const address = source.toLowerCase();
+  return logs.filter((log) => log.address.toLowerCase() === address);
+}
+
+async function readOrigin(hash: Hash, networks: ProofDeployments): Promise<ProofOrigin | null> {
+  const key = `${hash}/${networks.preset?.base.desk}/${networks.maker?.base.desk}/${networks.maker?.base.startBlock}`;
+  const known = sourceCache.get(key);
   if (known) return known;
   const receipt = await baseClient.getTransactionReceipt({ hash }).catch((error: unknown) => {
     if (error instanceof TransactionReceiptNotFoundError) return null;
@@ -27,46 +42,45 @@ async function readOrigin(hash: Hash, desk: Address): Promise<Origin | null> {
   if (!receipt) return null;
   if (receipt.status !== 'success') throw new ProofError(422, 'The Base transaction reverted.');
 
-  const [log] = parseEventLogs({
+  const [preset] = parseEventLogs({
     abi: [quoteFilled],
-    logs: receipt.logs.filter((entry) => entry.address.toLowerCase() === desk.toLowerCase()),
+    logs: logsFrom(receipt.logs, networks.preset?.base.desk),
     strict: true,
   });
-  if (!log) throw new ProofError(404, 'This transaction did not fill a FillHedge quote.');
+  const makerDesk = !preset && networks.maker && receipt.blockNumber >= BigInt(networks.maker.base.startBlock)
+    ? networks.maker.base.desk : undefined;
+  const [maker] = parseEventLogs({ abi: [makerQuoteFilled], logs: logsFrom(receipt.logs, makerDesk), strict: true });
+  const sale = preset?.args ?? maker?.args;
+  if (!sale) throw new ProofError(404, 'This transaction did not fill a FillHedge quote.');
 
   const block = await baseClient.getBlock({ blockNumber: receipt.blockNumber });
-  const timestampMs = (block as { timestampMs?: unknown }).timestampMs;
-  const origin: Origin = {
+  const timestampField = (block as { timestampMs?: unknown }).timestampMs;
+  const timestampMs = typeof timestampField === 'string' && /^0x[0-9a-f]+$/i.test(timestampField)
+    ? Number(BigInt(timestampField)) : undefined;
+  const source = {
     hash,
-    fillId: log.args.fillId,
-    buyer: log.args.buyer,
-    scenario: log.args.scenario,
-    amountOut: log.args.amountOut.toString(),
-    saleProceeds: log.args.saleProceeds.toString(),
-    maxSpend: log.args.maxSpend.toString(),
-    deadline: Number(log.args.deadline),
+    fillId: sale.fillId,
+    buyer: sale.buyer,
+    amountOut: sale.amountOut.toString(),
+    saleProceeds: sale.saleProceeds.toString(),
+    maxSpend: sale.maxSpend.toString(),
+    deadline: Number(sale.deadline),
     timestamp: Number(block.timestamp),
-    ...(typeof timestampMs === 'string' && /^0x[0-9a-f]+$/i.test(timestampMs) ? { timestampMs: Number(BigInt(timestampMs)) } : {}),
+    ...(Number.isSafeInteger(timestampMs) ? { timestampMs } : {}),
   };
-  keepRecent(sourceCache, hash, origin);
+  let origin: ProofOrigin;
+  if (maker) {
+    const { decision, revision, minimumFill } = maker.args;
+    if (!isMakerDecision(decision)) throw new ProofError(422, 'The maker receipt contains an unknown hedge decision.');
+    origin = { ...source, kind: 'maker', maker: maker.args.maker, decision, revision: revision.toString(), minimumFill: minimumFill.toString() };
+  } else {
+    const scenario = preset?.args.scenario;
+    if (scenario !== 0 && scenario !== 1) throw new ProofError(422, 'The receipt contains an unknown demo scenario.');
+    origin = { ...source, scenario };
+  }
+  keepRecent(sourceCache, key, origin);
   return origin;
 }
-
-type Origin = {
-  hash: Hash;
-  fillId: Hash;
-  buyer: Address;
-  scenario: number;
-  amountOut: string;
-  saleProceeds: string;
-  maxSpend: string;
-  deadline: number;
-  timestamp: number;
-  timestampMs?: number;
-};
-
-type Receipt = { hash: Hash; timestamp: number };
-type CallbackReceipt = Receipt & { outcome: number; amountBought: string; amountSpent: string };
 
 function keepRecent<Key, Value>(cache: Map<Key, Value>, key: Key, value: Value) {
   if (cache.size >= 256) cache.clear();
@@ -75,12 +89,12 @@ function keepRecent<Key, Value>(cache: Map<Key, Value>, key: Key, value: Value) 
 
 type EvidenceClient = typeof lasnaClient | typeof unichainClient;
 
-async function evidenceRange(client: EvidenceClient, startBlock: string, origin: Origin) {
+async function evidenceRange(client: EvidenceClient, startBlock: string, origin: ProofOrigin, receiptKey: string) {
   const tip = await client.getBlock();
   const start = BigInt(startBlock);
   if (tip.number < start) return null;
 
-  const key = `${client.chain.id}/${origin.hash}`;
+  const key = `${client.chain.id}/${receiptKey}`;
   const cached = scanPositions.get(key);
   const fromBlock = cached !== undefined && cached <= tip.number ? cached : await firstBlockAtOrAfter(
     start, tip.number, BigInt(origin.timestamp - 30),
@@ -92,10 +106,11 @@ async function evidenceRange(client: EvidenceClient, startBlock: string, origin:
   return { fromBlock, toBlock, advance: () => keepRecent(scanPositions, key, next) };
 }
 
-async function reactiveProof(origin: Origin, config: NonNullable<typeof deployment>['lasna']) {
-  const cached = reactiveReceipts.get(origin.hash);
+async function reactiveProof(origin: ProofOrigin, config: MakerDeployment['lasna']) {
+  const key = `${origin.hash}/${config.reactor}/${config.startBlock}`;
+  const cached = reactiveReceipts.get(key);
   if (cached) return cached;
-  const range = await evidenceRange(lasnaClient, config.startBlock, origin);
+  const range = await evidenceRange(lasnaClient, config.startBlock, origin, key);
   if (!range) return null;
   const { advance, ...blocks } = range;
   const [log] = await lasnaClient.getLogs({
@@ -108,14 +123,15 @@ async function reactiveProof(origin: Origin, config: NonNullable<typeof deployme
   }
   const block = await lasnaClient.getBlock({ blockNumber: log.blockNumber });
   const proof = { hash: log.transactionHash, timestamp: Number(block.timestamp) };
-  keepRecent(reactiveReceipts, origin.hash, proof);
+  keepRecent(reactiveReceipts, key, proof);
   return proof;
 }
 
-async function callbackProof(origin: Origin, config: NonNullable<typeof deployment>['unichain']) {
-  const cached = callbackReceipts.get(origin.hash);
+async function callbackProof(origin: ProofOrigin, config: MakerDeployment['unichain']) {
+  const key = `${origin.hash}/${config.vault}/${config.startBlock}`;
+  const cached = callbackReceipts.get(key);
   if (cached) return cached;
-  const range = await evidenceRange(unichainClient, config.startBlock, origin);
+  const range = await evidenceRange(unichainClient, config.startBlock, origin, key);
   if (!range) return null;
   const { advance, ...blocks } = range;
   const [log] = await unichainClient.getLogs({
@@ -126,28 +142,33 @@ async function callbackProof(origin: Origin, config: NonNullable<typeof deployme
     advance();
     return null;
   }
+  const { outcome } = log.args;
+  if (!isHedgeOutcome(outcome)) throw new Error('The callback receipt contains an unknown outcome.');
   const block = await unichainClient.getBlock({ blockNumber: log.blockNumber });
   const proof = {
     hash: log.transactionHash,
     timestamp: Number(block.timestamp),
-    outcome: log.args.outcome,
+    outcome,
     amountBought: log.args.amountBought.toString(),
     amountSpent: log.args.amountSpent.toString(),
   };
-  keepRecent(callbackReceipts, origin.hash, proof);
+  keepRecent(callbackReceipts, key, proof);
   return proof;
 }
 
-export async function readProof(hash: Hash) {
-  if (!deployment) throw new ProofError(503, 'The FillHedge deployment is pending.');
-  const origin = await readOrigin(hash, deployment.base.desk);
+export async function readProof(hash: Hash, networks = publishedDeployments): Promise<RunProof> {
+  if (!networks.preset && !networks.maker) throw new ProofError(503, 'The FillHedge deployment is pending.');
+  const origin = await readOrigin(hash, networks);
   if (!origin) return { origin: null, reactive: null, callback: null };
+  if (!expectsHedge(origin)) return { origin, reactive: null, callback: null };
+  const contracts = origin.kind === 'maker' ? networks.maker : networks.preset;
+  if (!contracts) throw new ProofError(503, 'The FillHedge deployment is pending.');
 
   const [reactive, callback] = await Promise.allSettled([
-    reactiveProof(origin, deployment.lasna),
-    callbackProof(origin, deployment.unichain),
+    reactiveProof(origin, contracts.lasna),
+    callbackProof(origin, contracts.unichain),
   ]);
-  const unavailable = [];
+  const unavailable: UnavailableNetwork[] = [];
   if (reactive.status === 'rejected') unavailable.push('Reactive Lasna');
   if (callback.status === 'rejected') unavailable.push('Unichain Sepolia');
   return {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Address } from "viem";
-import { activeAccount, chainNumber, injectedProvider, switchToBase } from "../../lib/wallet";
+import { activeAccount, baseChain, chainNumber, injectedProvider, switchWalletChain, type WalletChain } from "../../lib/wallet";
 
 export function useWallet(enabled: boolean) {
   const [account, setAccount] = useState<Address | null>(null);
@@ -56,10 +56,10 @@ export function useWallet(enabled: boolean) {
     setChainId(chainNumber(await provider.request({ method: "eth_chainId" })));
   }
 
-  async function switchNetwork() {
+  async function switchNetwork(chain: WalletChain = baseChain) {
     const provider = injectedProvider();
     if (!provider) throw new Error("Your wallet is disconnected.");
-    await switchToBase(provider);
+    await switchWalletChain(provider, chain);
     setChainId(chainNumber(await provider.request({ method: "eth_chainId" })));
   }
 

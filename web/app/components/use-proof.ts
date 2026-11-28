@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Hash } from "viem";
 import { fetchJson } from "../../lib/client-request";
-import { parseProof, type RunProof } from "../../lib/demo-model";
+import { parseProof, proofProgress, type RunProof } from "../../lib/demo-model";
 
 type ProofStatus = { hash: Hash; proof: RunProof | null; error: string | null };
 
@@ -29,7 +29,7 @@ export function useProof(hash: Hash | null, enabled: boolean) {
         const proof = parseProof(body, transaction);
         if (controller.signal.aborted) return;
         setStatus({ hash: transaction, proof, error: null });
-        done = Boolean(proof.origin && proof.reactive && proof.callback);
+        done = proofProgress(proof).complete;
       } catch (error) {
         if (controller.signal.aborted) return;
         const message = error instanceof Error && error.name === "Error" ? error.message : "Couldn’t read the receipts. Try refreshing.";

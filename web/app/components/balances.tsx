@@ -8,7 +8,7 @@ export type BalanceState<T> = { status: "loading" } | { status: "error" } | { st
 type ReserveBalance = Pick<TokenBalances, "usd">;
 type BalanceRead<T> = { load: () => Promise<T>; refresh: number; receipt: Hash | null; state: BalanceState<T> };
 
-export function useBalance<T>(load: (() => Promise<T>) | null, refresh: number, receipt: Hash | null): BalanceState<T> | null {
+export function useBalance<T>(load: (() => Promise<T>) | null, refresh: number, receipt: Hash | null, retainValues = false): BalanceState<T> | null {
   const [result, setResult] = useState<BalanceRead<T> | null>(null);
 
   useEffect(() => {
@@ -22,6 +22,7 @@ export function useBalance<T>(load: (() => Promise<T>) | null, refresh: number, 
   }, [load, receipt, refresh]);
 
   if (!load) return null;
+  if (retainValues && result?.load === load && result.state.status === "ready") return result.state;
   if (result?.load !== load || result.receipt !== receipt || result.refresh !== refresh) return { status: "loading" };
   return result.state;
 }

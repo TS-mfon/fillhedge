@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { FillHedgeDesk } from "../components/fillhedge-desk";
 import { ParticleField } from "../components/particle-field";
 import { SiteHeader } from "../components/site-header";
@@ -29,6 +30,7 @@ export default async function DeskPage({ searchParams }: { searchParams: Promise
             <div className="fh-tool-title">
               <h1>Hedge <span className="fh-outline">desk.</span></h1>
               <p>Fill a 1 DemoETH quote on Base Sepolia, then follow its buyback on Unichain.</p>
+              <Link className="fh-link-secondary" href="/maker">Set your own hedge rules <span aria-hidden="true">↗</span></Link>
             </div>
           </div>
         </div>

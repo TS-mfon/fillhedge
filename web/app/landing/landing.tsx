@@ -41,6 +41,7 @@ export function Landing({ deployment }: { deployment: Deployment | null }) {
               <p>A Base fill triggers a Reactive request to buy back the same amount on Unichain.</p>
               <div className="fh-hero-actions">
                 <a href="#flow" className="fh-jump">Follow the fill <span aria-hidden="true">↓</span></a>
+                <Link href="/maker" className="fh-jump">Set your hedge rules <span aria-hidden="true">↗</span></Link>
               </div>
             </div>
           </div>

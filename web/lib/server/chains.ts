@@ -1,6 +1,6 @@
 import { createPublicClient, defineChain, http, isAddress, type Address } from 'viem';
 import { baseSepolia, unichainSepolia } from 'viem/chains';
-import deploymentJson from '../../deployments.json';
+import deploymentJson from '../../deployments.json' with { type: 'json' };
 
 const lasna = defineChain({
   id: 5_318_007,

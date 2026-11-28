@@ -1,0 +1,173 @@
+{
+  "mode": "live_testnet",
+  "schemaVersion": 1,
+  "startedAt": "2026-11-28T23:15:48.163Z",
+  "manifest": {
+    "base": {
+      "demoEth": "0x0aDbE6F42EE533209b7F208c1ECF310459691E46",
+      "demoUsd": "0xB02eE68e815E839c7e2f24078cD030985EBD45d7",
+      "desk": "0x78774cA6E2A29079828bcD17bFAF9CBec148b2e5",
+      "startBlock": "64928280",
+      "chainId": 84532
+    },
+    "lasna": {
+      "reactor": "0x0aDbE6F42EE533209b7F208c1ECF310459691E46",
+      "startBlock": "9491624",
+      "chainId": 5318007,
+      "system": "0x8888888888888888888888888888888888888888"
+    },
+    "unichain": {
+      "demoEth": "0xDc78cc0d3037E7B808649B6a8e38eaa3BC93486a",
+      "demoUsd": "0xBc42E0d91dB7dfd2AfFd368B21f0A9d2B041A415",
+      "pool": "0xa80004f56fAEe5c123165be97578C44Fa692f318",
+      "vault": "0x78774cA6E2A29079828bcD17bFAF9CBec148b2e5",
+      "startBlock": "69055121",
+      "chainId": 1301,
+      "fee": 3000,
+      "callbackProxy": "0x775c9B990ADe401060B78D0e98684eEf8d2466C1",
+      "router": "0xd1AAE39293221B77B0C71fBD6dCb7Ea29Bb5B166"
+    },
+    "fundingAtVerification": {
+      "deskDemoEth": "50000000000000000000",
+      "vaultDemoUsd": "125000000000",
+      "vaultFaucet": "125000000000",
+      "liquidity": "447213595499957939",
+      "oneDemoEthQuote": "2007824696",
+      "reactorNative": {
+        "balance": "750000000000000000",
+        "reserves": "0",
+        "debt": "0"
+      },
+      "vaultNative": {
+        "balance": "100000000000000",
+        "reserves": "0",
+        "debt": "0"
+      }
+    },
+    "transactions": {
+      "maker-base-desk": "0x5d18e97f79eaeef2c5fd6006d58cea7a7091365541f1313954d490ac0afd4dbb",
+      "maker-base-faucet": "0xb598584a01f723c68e0c4b73aa075dbb464f8d2b5d1953b9fb0ef9928e257cc5",
+      "maker-lasna-reactor": "0x54deadd7ed459ae44aa0c70e4c32010f4374211ff5f6452452a73ac4e198091d",
+      "maker-unichain-vault": "0x6aa3121448c2b090ce25e0f0dabb39fdbeee7efaf30e7e8e9eb2c26f7bb232b3",
+      "maker-unichain-faucet-mint": "0x07db481d07885722fc30a048491b8943ceadcdaf4772e3b866116014be23fc56",
+      "maker-unichain-faucet-approve": "0x75055facf30eab4c94665365c99a260736a0898dc02acf94dbaa79d2984ae2ce",
+      "maker-unichain-faucet-fund": "0x8647bf29e1a0b04cf17510c342a1432a3d4bd027efad3eabe54da17e93b881b4",
+      "maker-lasna-set-callback": "0xff4c75ed168a0b70ccf304bf025fcc314d9c318e3fb77f366dc3c02f16ae0ab3"
+    }
+  },
+  "maker": "0x743754e394495A748E4cd408cEda33B390B31823",
+  "buyer": "0x8347bcaaA74cD523affd1494fC8604708d1A7452",
+  "inFlight": null,
+  "setup": {
+    "approveMakerDemoEth": {
+      "transactionHash": "0x0b20e49ba2417f8a16242a72e91d52965ac1e3e7e8fb9b43dbf99bdb968d2736",
+      "blockNumber": "64929443",
+      "blockHash": "0x4cf289ddfbcf0cca7da581c97742441ba9f159a74531349343dee5509cc904ff",
+      "gasUsed": "46366",
+      "effectiveGasPrice": "6000000"
+    },
+    "approveBuyerDemoUsd": {
+      "transactionHash": "0x2b99d548c6d22fc049885da9d4d48c9b13e773c35c3842e2aee89aa469772cde",
+      "blockNumber": "64929473",
+      "blockHash": "0x6b21e327cb0a7cd825673141d1df227c16c66c55c094472998339151e65fcefe",
+      "gasUsed": "46342",
+      "effectiveGasPrice": "6000000"
+    },
+    "saveInitialRule": {
+      "transactionHash": "0xf842e70f31ed25a78188a03a3785a50a687fa95fe4d81864a7ca9b70e12a1013",
+      "blockNumber": "64929498",
+      "blockHash": "0x963aa6a8739c5c2f2d7cc5e7f4352f26c4d0bf733f669ad32ef99ada6285507c",
+      "gasUsed": "92269",
+      "effectiveGasPrice": "6000000"
+    },
+    "saveEditedRule": {
+      "transactionHash": "0xf942dc2a72d956ffda9b9c3d5523f36406b263509346bb7efef7581ce79c9d48",
+      "blockNumber": "64929575",
+      "blockHash": "0x1245d769252e81f7cd5429e641ab3aaf4cd25d45efa615406531994f62416fa5",
+      "gasUsed": "40957",
+      "effectiveGasPrice": "6000000"
+    }
+  },
+  "belowMinimum": {
+    "origin": {
+      "transactionHash": "0x58864f75e597da26c316fa8606106d672055d86654f2b1752d4112831fe7afe0",
+      "blockNumber": "64929533",
+      "blockHash": "0x8a0316866fccf178c0287184e39f2ca48d29ce64e2fba4f8f6abbb62fbea5ffe",
+      "gasUsed": "105079",
+      "effectiveGasPrice": "6000000",
+      "blockTimestamp": "1795907775",
+      "event": {
+        "fillId": "0x6f1b01afb24fad7c6c1dc4eeb24eed361e54297f8c93c559525f3db1043dd079",
+        "maker": "0x743754e394495A748E4cd408cEda33B390B31823",
+        "decision": 2,
+        "buyer": "0x8347bcaaA74cD523affd1494fC8604708d1A7452",
+        "amountOut": "500000000000000000",
+        "saleProceeds": "1025000000",
+        "maxSpend": "1015000000",
+        "deadline": "1795907785",
+        "revision": "1",
+        "minimumFill": "1000000000000000000"
+      }
+    },
+    "request": null,
+    "result": null,
+    "checkedAt": "2026-11-28T23:16:45.947Z",
+    "reserveBefore": "5000000000",
+    "reserveAfter": "5000000000"
+  },
+  "editedTrigger": {
+    "origin": {
+      "transactionHash": "0x4017bae8cfde809a32cd9a3f0c9126167455e5465fc7295558e5367588035d3a",
+      "blockNumber": "64929615",
+      "blockHash": "0x4fcd58103257145263cf3047b07f947d7b787930868ebcaee2ccbf768ca809c8",
+      "gasUsed": "83169",
+      "effectiveGasPrice": "6000000",
+      "blockTimestamp": "1795907791",
+      "event": {
+        "fillId": "0x002c535f78c94ea1ef50786a0f44e38c74c3889d13ec0e5621b4b36778cd2c75",
+        "maker": "0x743754e394495A748E4cd408cEda33B390B31823",
+        "decision": 1,
+        "buyer": "0x8347bcaaA74cD523affd1494fC8604708d1A7452",
+        "amountOut": "500000000000000000",
+        "saleProceeds": "1030000000",
+        "maxSpend": "1012500000",
+        "deadline": "1795907811",
+        "revision": "2",
+        "minimumFill": "500000000000000000"
+      }
+    },
+    "request": {
+      "event": {
+        "fillId": "0x002c535f78c94ea1ef50786a0f44e38c74c3889d13ec0e5621b4b36778cd2c75",
+        "originTxHash": "0x4017bae8cfde809a32cd9a3f0c9126167455e5465fc7295558e5367588035d3a",
+        "amountOut": "500000000000000000",
+        "maxSpend": "1012500000",
+        "deadline": "1795907811"
+      },
+      "transactionHash": "0x3d212fb3efaa69a02934549f1e34ca7376420cbc01cd411407f4d42e497fe4dc",
+      "blockNumber": "9491855",
+      "blockHash": "0x816937bd84041199341915e2cfe6c93efa48f52efc71fb7744e31bbfeb394e73",
+      "blockTimestamp": "1795907791"
+    },
+    "result": {
+      "event": {
+        "fillId": "0x002c535f78c94ea1ef50786a0f44e38c74c3889d13ec0e5621b4b36778cd2c75",
+        "originTxHash": "0x4017bae8cfde809a32cd9a3f0c9126167455e5465fc7295558e5367588035d3a",
+        "outcome": 1,
+        "amountBought": "500000000000000000",
+        "amountSpent": "1003862130"
+      },
+      "transactionHash": "0x84eb62f7b3530cbd3bb165779f402f3a53e111b4a47bb0eb5dce53b9914a7461",
+      "blockNumber": "69055366",
+      "blockHash": "0xec7ec29a140ed12a5946c2230e7ba5f09cbf57c2e3a6c9089bc4ddaa0b4ee4ea",
+      "blockTimestamp": "1795907794"
+    },
+    "checkedAt": "2026-11-28T23:16:44.786Z",
+    "reserveBefore": "5000000000",
+    "reserveAfter": "3996137870",
+    "makerDemoEthBefore": "4000000000000006302",
+    "makerDemoEthAfter": "4500000000000006302"
+  },
+  "finishedAt": "2026-11-28T23:16:45.949Z",
+  "passed": true
+}

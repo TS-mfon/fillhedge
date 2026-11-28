@@ -1,4 +1,5 @@
 import type { Hash } from 'viem';
+import { proofProgress } from '../../../lib/demo-model';
 import { ProofError, readProof } from '../../../lib/server/proof';
 
 export const runtime = 'nodejs';
@@ -11,7 +12,7 @@ export async function GET(request: Request) {
 
   try {
     const proof = await readProof(hash.toLowerCase() as Hash);
-    const cache = proof.reactive && proof.callback ? 'public, s-maxage=300' : 'no-store';
+    const cache = proofProgress(proof).complete ? 'public, s-maxage=300' : 'no-store';
     return Response.json(proof, { headers: { 'Cache-Control': cache } });
   } catch (error) {
     if (error instanceof ProofError) return Response.json({ error: error.message }, { status: error.status });

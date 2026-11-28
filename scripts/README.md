@@ -34,6 +34,19 @@ The check reports deployer balances, configured native transfers, chain IDs, and
 
 The deploy script seeds a full-range position via the official Unichain Sepolia Uniswap V3 position manager at the 0.30% fee tier. It verifies the pool, records its exact-output quote, funds both Reactive contracts, checks debt, and sets the Lasna callback to the vault. The final public `web/deployments.json` contains deployment block numbers, addresses, funding reads, and transaction hashes. When the sponsor is configured, set the reported `FILLHEDGE_SPONSOR_MAX_NONCE` in the web server environment alongside the sponsor key. It is an exclusive nonce ceiling. When the benchmark buyer is configured, deployment funds its Base gas and mints enough DemoUSD for 50 fills.
 
+## Deploy the maker desk
+
+```sh
+npm --prefix contracts run build
+node scripts/deploy-maker.mjs --check
+node scripts/deploy-maker.mjs
+FILLHEDGE_MAKER_SMOKE_OUTPUT=evidence/maker-smoke-local.json node scripts/smoke-maker.mjs
+```
+
+Use the issuer of the existing demo tokens as the deployer. The maker deployment validates and uses the same token pair and Uniswap pool. It publishes `web/maker-deployments.json` and can resume from the ignored `.fillhedge-deployment-maker.json` journal. The script defaults to 50 DemoETH for the Base faucet, 125,000 DemoUSD for the Unichain faucet, 0.75 lREACT for the reactor, and 0.0001 Unichain ETH for the callback vault.
+
+The live smoke uses the existing benchmark buyer and an operator-owned maker wallet with Base and Unichain gas. Set `FILLHEDGE_MAKER_SMOKE_PRIVATE_KEY` to use a dedicated maker. The buyer needs 2,055 Base DemoUSD for the two sales. The script verifies the before-and-after rule decisions, the maker's reserve debit, and delivery of the exact buyback amount. Choose a fresh output path per run.
+
 If a run stops, rerun the same command with the same signers, contract build, configuration, and journal. The ignored `.fillhedge-deployment.json` journal records pending and mined transactions before publishing the web manifest. It can resubmit identical signed bytes after an interrupted broadcast and retries a reverted step with a fresh transaction. Keep the journal private while any transaction is pending. If an interrupted process leaves `.fillhedge-deployment.json.lock`, check that its recorded PID has exited before removing the lock. A pinned pending transaction that repeatedly fails to confirm needs its nonce and fee checked on that chain before further action.
 
 ## Measure live latency and repricing

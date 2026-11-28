@@ -1,0 +1,53 @@
+{
+  "base": {
+    "demoEth": "0x0aDbE6F42EE533209b7F208c1ECF310459691E46",
+    "demoUsd": "0xB02eE68e815E839c7e2f24078cD030985EBD45d7",
+    "desk": "0x78774cA6E2A29079828bcD17bFAF9CBec148b2e5",
+    "startBlock": "64928280",
+    "chainId": 84532
+  },
+  "lasna": {
+    "reactor": "0x0aDbE6F42EE533209b7F208c1ECF310459691E46",
+    "startBlock": "9491624",
+    "chainId": 5318007,
+    "system": "0x8888888888888888888888888888888888888888"
+  },
+  "unichain": {
+    "demoEth": "0xDc78cc0d3037E7B808649B6a8e38eaa3BC93486a",
+    "demoUsd": "0xBc42E0d91dB7dfd2AfFd368B21f0A9d2B041A415",
+    "pool": "0xa80004f56fAEe5c123165be97578C44Fa692f318",
+    "vault": "0x78774cA6E2A29079828bcD17bFAF9CBec148b2e5",
+    "startBlock": "69055121",
+    "chainId": 1301,
+    "fee": 3000,
+    "callbackProxy": "0x775c9B990ADe401060B78D0e98684eEf8d2466C1",
+    "router": "0xd1AAE39293221B77B0C71fBD6dCb7Ea29Bb5B166"
+  },
+  "fundingAtVerification": {
+    "deskDemoEth": "50000000000000000000",
+    "vaultDemoUsd": "125000000000",
+    "vaultFaucet": "125000000000",
+    "liquidity": "447213595499957939",
+    "oneDemoEthQuote": "2007824696",
+    "reactorNative": {
+      "balance": "750000000000000000",
+      "reserves": "0",
+      "debt": "0"
+    },
+    "vaultNative": {
+      "balance": "100000000000000",
+      "reserves": "0",
+      "debt": "0"
+    }
+  },
+  "transactions": {
+    "maker-base-desk": "0x5d18e97f79eaeef2c5fd6006d58cea7a7091365541f1313954d490ac0afd4dbb",
+    "maker-base-faucet": "0xb598584a01f723c68e0c4b73aa075dbb464f8d2b5d1953b9fb0ef9928e257cc5",
+    "maker-lasna-reactor": "0x54deadd7ed459ae44aa0c70e4c32010f4374211ff5f6452452a73ac4e198091d",
+    "maker-unichain-vault": "0x6aa3121448c2b090ce25e0f0dabb39fdbeee7efaf30e7e8e9eb2c26f7bb232b3",
+    "maker-unichain-faucet-mint": "0x07db481d07885722fc30a048491b8943ceadcdaf4772e3b866116014be23fc56",
+    "maker-unichain-faucet-approve": "0x75055facf30eab4c94665365c99a260736a0898dc02acf94dbaa79d2984ae2ce",
+    "maker-unichain-faucet-fund": "0x8647bf29e1a0b04cf17510c342a1432a3d4bd027efad3eabe54da17e93b881b4",
+    "maker-lasna-set-callback": "0xff4c75ed168a0b70ccf304bf025fcc314d9c318e3fb77f366dc3c02f16ae0ab3"
+  }
+}

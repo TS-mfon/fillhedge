@@ -1,11 +1,11 @@
 # FillHedge
 
-**Replace the inventory you just sold.** FillHedge is a testnet market-making desk. When a taker buys DemoETH on Base Sepolia, a smart contract on Reactive Lasna observes the completed trade and requests a capped buyback from a real Uniswap v3 pool on Unichain Sepolia. Each run leaves a receipt trail the maker or a judge can inspect.
+**Replace the inventory you just sold.** FillHedge lets a maker list DemoETH on Base Sepolia and decide which sales should trigger a buyback. Reactive Lasna watches qualifying fills and requests a capped buyback from a seeded Uniswap v3 pool on Unichain Sepolia. The maker can trace each fill from the sale to its outcome.
 
 - **Track** · Reactive Omni Buildathon, Every Second Counts
 - **Networks** · Base Sepolia 84532 → Reactive Lasna 5318007 → Unichain Sepolia 1301
-- **Judge site** · [FillHedge trading desk](https://fillhedge.vercel.app/app) · [Receipt lookup](https://fillhedge.vercel.app/evidence)
-- **Deployment and addresses** · [Generated deployment manifest](web/deployments.json)
+- **Judge site** · [Maker desk](https://fillhedge.vercel.app/maker) · [Sponsored presets](https://fillhedge.vercel.app/app) · [Receipt lookup](https://fillhedge.vercel.app/evidence)
+- **Deployment and addresses** · [Maker contracts and funding](web/maker-deployments.json) · [Preset contracts and pool](web/deployments.json)
 - **Design** · [Product-specific landing and app brief](docs/ui-spec.md)
 
 The manifest contains the contracts, seed transactions, and pool address after deployment. An empty manifest puts the UI in preview mode. The deployment script publishes addresses after verifying pool liquidity, token reserves, and callback wiring.
@@ -32,9 +32,20 @@ The [raw three-run report](evidence/smoke.json) retains cross-chain timestamps a
 
 A spot market maker selling from inventory becomes short that amount relative to their starting balance. If the maker keeps a stablecoin reserve on a second venue, they can buy back the sold quantity there. A price change between the sale and the buyback can erase the spread or put the trade outside a risk limit. FillHedge automates that second leg for a maker already operating across both networks.
 
-The origin sale settles immediately. The buyback is a separate transaction. If the cap, deadline, or reserve blocks the second leg, the maker keeps the sale proceeds and the inventory exposure stays open. Tokens are held locally on each chain, and the callback carries the trade instructions. This build uses synthetic DemoETH and DemoUSD, a single pair, and a prefunded maker.
+The origin sale settles immediately. The buyback is a separate transaction. If the cap, deadline, or reserve blocks the second leg, the maker keeps the sale proceeds and the inventory exposure stays open. Tokens are held locally on each chain, and the callback carries the trade instructions. This build trades one synthetic pair, DemoETH and DemoUSD.
 
-## Run it as a judge
+## Set and test your own rule
+
+1. Open the **Maker desk** and connect a wallet with Base Sepolia and Unichain Sepolia ETH for gas. Claim **2 DemoETH** on Base. Switch to Unichain and claim **5,000 DemoUSD** for your hedge reserve. Each allotment is available once per wallet while the faucet has funds.
+2. Switch to Base and publish your quote. The default example lists 2 DemoETH at 2,050 DemoUSD per DemoETH. Set the minimum hedge size, maximum buyback price per DemoETH, and a window from 1 to 3,600 seconds. The enable switch controls whether fills can trigger buybacks.
+3. Open **Buy from your quote** to self-test, or copy the buyer link for a second wallet. Claim Base DemoUSD if needed, enter **0.5 DemoETH**, and approve and submit the fill. At a 1 DemoETH minimum, the sale receipt records a below-minimum fill.
+4. Edit the quote and lower the minimum to **0.5 DemoETH**. Save, then submit another **0.5 DemoETH** fill. Open **Transaction proof** to see the Base event, Lasna request, and Unichain buyback. A self-test uses the same wallet for both Base transfers and still spends the configured Unichain reserve if the hedge executes.
+
+The live smoke test used separate maker and buyer wallets. The first fill settled below the threshold. After the edit, the second fill bought exactly 0.5 DemoETH for 1,003.862130 DemoUSD in three seconds by block timestamp. [Below-minimum proof](https://fillhedge.vercel.app/evidence?tx=0x58864f75e597da26c316fa8606106d672055d86654f2b1752d4112831fe7afe0) · [Edited-rule proof](https://fillhedge.vercel.app/evidence?tx=0x4017bae8cfde809a32cd9a3f0c9126167455e5465fc7295558e5367588035d3a) · [Raw report](evidence/maker-smoke.json)
+
+The maker can deposit or withdraw DemoUSD from their reserve. Keep enough reserved for a pending eligible fill's full cap through its deadline. Sale proceeds arrive on Base and the buyback goes to the same maker address on Unichain.
+
+## Run the sponsored presets
 
 1. Open **Trading desk** and select **Standard buyback**. Use the sponsored wallet or switch a connected wallet to Base Sepolia. The connected path can claim 5,000 DemoUSD from the desk, enough for both scenarios, and approves only the next fill amount when required.
 2. Confirm that the origin sale transferred one DemoETH to the taker and 2,050 DemoUSD to the maker. The timeline then links to the Lasna request and the Unichain callback.
@@ -94,6 +105,16 @@ The proxy injects the requesting reactor into the leading address argument. The 
 
 The web service can initiate a sponsored **Base fill** and read public receipts. Omni dispatches the **Unichain hedge**. Closing the browser after submitting a Base trade does not stop a delivered subscription or callback. Lasna lREACT and Unichain ETH pay for the respective execution legs. The maker's DemoUSD pays only for the swap. [Reactive contracts](https://dev.reactive.network/reactive-contracts) · [Callback contracts](https://dev.reactive.network/callback-contracts) · [Gas accounting](https://dev.reactive.network/economy) · [Uniswap v3 deployments](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-unichain-deployments)
 
+### Wallet-owned rules and reserves
+
+| Contract | Implementation |
+| --- | --- |
+| [MakerQuoteDesk](contracts/src/MakerQuoteDesk.sol) | Stores the quote under the maker's wallet address. Each save creates a revision. A buyer submits the revision reviewed and the desired quantity. The desk transfers the assets, decrements the listed inventory, and emits `MakerQuoteFilled` with the maker, rule revision, decision, quantity, cap, and deadline recorded when the sale settles. |
+| [MakerHedgeReactor](contracts/src/MakerHedgeReactor.sol) | Subscribes to `MakerQuoteFilled` on the maker desk with indexed decision `1`. Below-minimum sales and disabled rules settle on Base with their corresponding decision. For an eligible fill, the reactor verifies the emitter and requests one callback with the maker and the recorded terms. |
+| [MakerHedgeVault](contracts/src/MakerHedgeVault.sol) | Authenticates the callback proxy and reactor. Checks the maker's reserve and the deadline, approves the router up to the cap, and attempts the exact-output swap. A completed swap debits the actual cost from that maker's reserve and sends them the purchased tokens. Each fill records one terminal result. |
+
+The Base desk rounds the sale payment up to the nearest DemoUSD base unit and rounds the buyback cap down. A maker edit applies to later fills. Confirmed fills carry the terms from their own revision. The proof API reads both desk deployments and uses the corresponding reactor and vault addresses for each receipt. A below-minimum or disabled fill completes the proof with its Base receipt.
+
 ### Events, outcomes, and evidence
 
 - Base **`QuoteFilled`** binds the buyer, fill ID, scenario, executed quantity, proceeds, spend cap, and deadline. The event follows the token transfers.
@@ -110,6 +131,8 @@ The app verifies the emitting addresses against the manifest. It correlates the 
 | `/` | Product overview, walkthrough, and launch links |
 | `/app` | Execute a sponsored or connected-wallet fill, inspect balances, and watch receipts |
 | `/app?tx=0x...` | Open a shareable run by its Base transaction hash |
+| `/maker` | Publish and edit a quote, change the reserve, and run a same-wallet test |
+| `/maker?maker=0x...` | Review and buy from a specific maker's current quote |
 | `/architecture` | Contracts, asset movements, callback trust, and failure handling |
 | `/evidence` | Look up three-chain receipts, inspect benchmark and repricing data |
 | `GET /api/demo` | Check if the hosted sponsor is configured |
@@ -146,6 +169,8 @@ FILLHEDGE_BENCHMARK_N=3 FILLHEDGE_BENCHMARK_SCENARIOS=0,0,1 \
 6. Run both scenarios with a fresh browser through both entry paths. Verify that the pool, desk, vault, and every receipt link open on the expected explorers.
 
 [Full operator runbook](scripts/README.md) · [Reactive testnet funding](https://dev.reactive.network/reactive-mainnet#get-testnet-react)
+
+For maker rules, run `node scripts/deploy-maker.mjs --check`, then `node scripts/deploy-maker.mjs`. It verifies the existing Uniswap pool, deploys the three maker contracts, and writes `web/maker-deployments.json` after funding and wiring them. Run `node scripts/smoke-maker.mjs` to verify an edit with two live fills.
 
 ## Measure what Omni buys
 

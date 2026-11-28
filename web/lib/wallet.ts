@@ -4,11 +4,14 @@ import { isChainAddress, SALE_PROCEEDS, type Scenario } from "./demo-model.ts";
 import type { Deployment } from "./demo-deployment";
 
 export const baseChain = baseSepolia;
-const baseClient = createPublicClient({
+export const unichainChain = unichainSepolia;
+export type WalletChain = typeof baseChain | typeof unichainChain;
+
+export const baseClient = createPublicClient({
   chain: baseSepolia,
   transport: http(process.env.NEXT_PUBLIC_BASE_RPC_URL || undefined, { batch: true, retryCount: 1, timeout: 10_000 }),
 });
-const uniClient = createPublicClient({
+export const uniClient = createPublicClient({
   chain: unichainSepolia,
   transport: http(process.env.NEXT_PUBLIC_UNICHAIN_RPC_URL || undefined, { batch: true, retryCount: 1, timeout: 10_000 }),
 });
@@ -62,8 +65,12 @@ export function chainNumber(value: unknown): number | null {
   return Number.isSafeInteger(id) ? id : null;
 }
 
-export async function switchToBase(provider: EIP1193Provider) {
-  const chainId = `0x${baseSepolia.id.toString(16)}` as const;
+export function switchToBase(provider: EIP1193Provider) {
+  return switchWalletChain(provider, baseChain);
+}
+
+export async function switchWalletChain(provider: EIP1193Provider, chain: WalletChain) {
+  const chainId = `0x${chain.id.toString(16)}` as const;
   const params: [{ chainId: string }] = [{ chainId }];
 
   try {
@@ -74,13 +81,13 @@ export async function switchToBase(provider: EIP1193Provider) {
       method: "wallet_addEthereumChain",
       params: [{
         chainId,
-        chainName: baseSepolia.name,
-        nativeCurrency: baseSepolia.nativeCurrency,
-        rpcUrls: [...baseSepolia.rpcUrls.default.http],
-        blockExplorerUrls: [baseSepolia.blockExplorers.default.url],
+        chainName: chain.name,
+        nativeCurrency: chain.nativeCurrency,
+        rpcUrls: [...chain.rpcUrls.default.http],
+        blockExplorerUrls: [chain.blockExplorers.default.url],
       }],
     });
-    if (chainNumber(await provider.request({ method: "eth_chainId" })) !== baseSepolia.id) {
+    if (chainNumber(await provider.request({ method: "eth_chainId" })) !== chain.id) {
       await provider.request({ method: "wallet_switchEthereumChain", params });
     }
   }
@@ -98,17 +105,18 @@ export function walletError(error: unknown): string {
   return error instanceof Error ? error.message : "The wallet request failed. Try again.";
 }
 
-async function walletFor(provider: EIP1193Provider, account: Address) {
+export async function walletFor(provider: EIP1193Provider, account: Address, target: WalletChain = baseChain) {
   const [accounts, chain] = await Promise.all([
     provider.request({ method: "eth_accounts" }), provider.request({ method: "eth_chainId" }),
   ]);
   if (activeAccount(accounts)?.toLowerCase() !== account.toLowerCase()) throw new Error("Select your connected account in the wallet.");
-  if (chainNumber(chain) !== baseSepolia.id) throw new Error("Switch your wallet to Base Sepolia.");
-  return createWalletClient({ account, chain: baseSepolia, transport: custom(provider, { retryCount: 0 }) });
+  if (chainNumber(chain) !== target.id) throw new Error(`Switch your wallet to ${target.name}.`);
+  return createWalletClient({ account, chain: target, transport: custom(provider, { retryCount: 0 }) });
 }
 
-async function waitForSuccess(hash: Hash, failureMessage: string) {
-  const receipt = await baseClient.waitForTransactionReceipt({ hash, timeout: 90_000 });
+export async function waitForSuccess(hash: Hash, failureMessage: string, chain: WalletChain = baseChain) {
+  const client = chain.id === baseChain.id ? baseClient : uniClient;
+  const receipt = await client.waitForTransactionReceipt({ hash, timeout: 90_000 });
   if (receipt.status !== "success") throw new Error(failureMessage);
 }
 
