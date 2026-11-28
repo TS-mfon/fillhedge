@@ -1,0 +1,173 @@
+# FillHedge
+
+**Replace the inventory you just sold.** FillHedge is a testnet market-making desk. When a taker buys DemoETH on Base Sepolia, a smart contract on Reactive Lasna observes the completed trade and requests a capped buyback from a real Uniswap v3 pool on Unichain Sepolia. Each run leaves a receipt trail the maker or a judge can inspect.
+
+- **Track** · Reactive Omni Buildathon, Every Second Counts
+- **Networks** · Base Sepolia 84532 → Reactive Lasna 5318007 → Unichain Sepolia 1301
+- **Deployment and addresses** · [Generated deployment manifest](web/deployments.json)
+- **Design** · [Product-specific landing and app brief](docs/ui-spec.md)
+
+The manifest contains the contracts, seed transactions, and pool address after deployment. An empty manifest puts the UI in preview mode. The deployment script publishes addresses after verifying pool liquidity, token reserves, and callback wiring.
+
+## Who needs it
+
+A spot market maker selling from inventory becomes short that amount relative to their starting balance. If the maker keeps a stablecoin reserve on a second venue, they can buy back the sold quantity there. A price change between the sale and the buyback can erase the spread or put the trade outside a risk limit. FillHedge automates that second leg for a maker already operating across both networks.
+
+The origin sale settles immediately. The buyback is a separate transaction. If the cap, deadline, or reserve blocks the second leg, the maker keeps the sale proceeds and the inventory exposure stays open. Tokens are held locally on each chain, and the callback carries the trade instructions. This build uses synthetic DemoETH and DemoUSD, a single pair, and a prefunded maker.
+
+## Run it as a judge
+
+1. Open **Trading desk** and select **Standard buyback**. Use the sponsored wallet or switch a connected wallet to Base Sepolia. The connected path can claim 5,000 DemoUSD from the desk, enough for both scenarios, and approves only the next fill amount when required.
+2. Confirm that the origin sale transferred one DemoETH to the taker and 2,050 DemoUSD to the maker. The timeline then links to the Lasna request and the Unichain callback.
+3. Verify that the standard callback bought exactly one DemoETH for the maker, within its 2,030 DemoUSD cap. The result card shows hedge cost, remaining exposure, and the spread before gas.
+4. Select **Tight spending cap** and run the same sale with a 1,950 DemoUSD cap. At the seeded pool price, the callback records a rejected swap, buys zero, and debits zero DemoUSD from the hedge reserve. The Base sale remains visible.
+5. Copy the receipt link or paste the Base transaction hash on **Evidence**. Open the three network explorers to check the receipt trail independently.
+
+| Term | Standard buyback | Tight spending cap |
+| --- | --- | --- |
+| Taker receives on Base | 1 DemoETH | 1 DemoETH |
+| Maker receives on Base | 2,050 DemoUSD | 2,050 DemoUSD |
+| Target buyback on Unichain | 1 DemoETH | 1 DemoETH |
+| Maximum hedge spend | 2,030 DemoUSD | 1,950 DemoUSD |
+| Hedge deadline | Origin block timestamp + 10 s | Origin block timestamp + 10 s |
+
+The Unichain fixture uses the official Uniswap v3 factory, position manager, and SwapRouter02. The deployer seeds a full-range, 0.30% pool starting near 2,000 DemoUSD per DemoETH and verifies the exact-output quote. The app shows observed amounts from events. The advertised scenario amounts are the terms encoded by the desk.
+
+## Architecture and integration
+
+```mermaid
+sequenceDiagram
+    actor Taker
+    participant Desk as QuoteDesk · Base Sepolia
+    participant Omni as Native Omni system · Lasna
+    participant Reactor as HedgeReactor · Lasna
+    participant Proxy as Callback proxy · Unichain Sepolia
+    participant Vault as HedgeVault · Unichain Sepolia
+    participant Pool as Uniswap v3 pool · Unichain Sepolia
+    Taker->>Desk: fillQuote(scenario)
+    Desk-->>Taker: 1 DemoETH
+    Note over Desk: Send 2,050 DemoUSD to maker
+    Desk-->>Omni: QuoteFilled(fillId, buyer, scenario, terms)
+    Omni->>Reactor: react(logRecord)
+    Reactor->>Omni: requestCallbackV_1_0(destination, vault, gas, payload)
+    Omni->>Proxy: Deliver request
+    Proxy->>Vault: executeHedge(reactor, fillId, originTxHash, terms)
+    Vault->>Pool: Router exactOutputSingle(amountOut, amountInMaximum)
+    Pool-->>Vault: Swap executed or reverted
+    Note over Vault: Buyback output goes to maker on execution
+    Vault-->>Proxy: HedgeResult(fillId, originTxHash, outcome, amounts)
+```
+
+| Component | Main entry point | What it owns |
+| --- | --- | --- |
+| [QuoteDesk](contracts/src/QuoteDesk.sol) | `fillQuote(uint8)`, `claimDemoUsd()` | Taker faucet, funded sale inventory, fixed demo scenarios, unique fill IDs, timestamp deadlines. |
+| [HedgeReactor](contracts/src/HedgeReactor.sol) | `react(LogRecord)` | Native subscription to the Base desk and event topic. Authenticates the system caller, deduplicates fills, decodes immutable sale terms, and requests the destination callback. |
+| [HedgeVault](contracts/src/HedgeVault.sol) | `executeHedge(...)` | Native proxy and requesting reactor authentication, reserve and expiry checks, capped router approval, exact-output buyback, one terminal outcome per fill. |
+| [DemoToken](contracts/src/DemoToken.sol) | ERC-20 and issuer mint | Synthetic 18-decimal DemoETH and 6-decimal DemoUSD contracts, deployed separately on each rollup. |
+| [Operator scripts](scripts/README.md) | Deploy, benchmark, reprice | Chain-ID and bytecode checks, initial funding and pool seeding, resumable transaction journal, observer and evidence export. |
+| [Next.js app](web/app) | Landing, trading, architecture, evidence | Preset selection, wallet transactions, sponsored origin submission, receipt lookup, benchmark presentation. |
+
+### How Omni does the work
+
+The Lasna contract subscribes through the native system at `0x8888888888888888888888888888888888888888`. `react()` checks the source chain ID, emitter, and event signature. It accepts one request per fill ID and sends the exact filled quantity, cap, expiry, and origin transaction hash to the Unichain callback proxy. The request uses Omni's `requestCallbackV_1_0` and a 500,000 gas limit.
+
+The proxy injects the requesting reactor into the leading address argument. The vault requires both the configured proxy caller and the configured Lasna reactor. The vault checks `block.timestamp` against the origin's deadline, requires the funded reserve, then approves only the requested maximum input for SwapRouter02. The router calls the configured 0.30% pool for the exact output and reverts atomically on a cap breach. The vault clears the approval and records the outcome. The buyback is delivered directly to the maker address.
+
+The web service can initiate a sponsored **Base fill** and read public receipts. Omni dispatches the **Unichain hedge**. Closing the browser after submitting a Base trade does not stop a delivered subscription or callback. Lasna lREACT and Unichain ETH pay for the respective execution legs. The maker's DemoUSD pays only for the swap. [Reactive contracts](https://dev.reactive.network/reactive-contracts) · [Callback contracts](https://dev.reactive.network/callback-contracts) · [Gas accounting](https://dev.reactive.network/economy) · [Uniswap v3 deployments](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-unichain-deployments)
+
+### Events, outcomes, and evidence
+
+- Base **`QuoteFilled`** binds the buyer, fill ID, scenario, executed quantity, proceeds, spend cap, and deadline. The event follows the token transfers.
+- Lasna **`HedgeRequested`** binds the fill ID and Base hash to the exact callback parameters.
+- Unichain **`HedgeResult`** uses those same identifiers and records the bought and spent amounts. The destination receipt also exposes the pool swap and token transfers for a successful hedge.
+- Outcome codes are **1 executed**, **2 expired**, **3 insufficient reserve**, and **4 swap rejected**. A result above zero is terminal. An upstream delivery failure can leave the vault without a terminal event, so inspect the proxy receipt when a run stalls.
+
+The app verifies the emitting addresses against the manifest. It correlates the ledger events by both fill ID and origin hash and shows legs as their RPCs return them. The public UI never fills in missing hashes.
+
+### Routes and API
+
+| URL | What to use it for |
+| --- | --- |
+| `/` | Product overview, walkthrough, and launch links |
+| `/app` | Execute a sponsored or connected-wallet fill, inspect balances, and watch receipts |
+| `/app?tx=0x...` | Open a shareable run by its Base transaction hash |
+| `/architecture` | Contracts, asset movements, callback trust, and failure handling |
+| `/evidence` | Look up three-chain receipts, inspect benchmark and repricing data |
+| `GET /api/demo` | Check if the hosted sponsor is configured |
+| `POST /api/demo` | Submit a sponsored fill with JSON `{"scenario":0}` or `{"scenario":1}`. Returns the Base hash. |
+| `GET /api/run?hash=0x...` | Read `origin`, `reactive`, and `callback` records with timestamps and raw token units. A leg is null while its receipt is unavailable. |
+
+## Build and deploy
+
+Use Node 22.18 or later and Foundry. From the repository root:
+
+```sh
+npm --prefix contracts ci
+npm --prefix contracts run setup:omni
+npm --prefix web ci
+npm --prefix contracts run build
+npm --prefix web run dev
+```
+
+### Operator setup
+
+1. Copy [the environment template](.env.example) to `.env.local`. Use a dedicated testnet deployer, a dedicated Base sponsor, and a separate benchmark buyer. The deployer owns the fixed maker address and seeds both venues. The benchmark buyer sends DemoUSD to the maker just like a judge.
+2. Fund the deployer with Base Sepolia ETH, Unichain Sepolia ETH, and Lasna lREACT. Reserve enough gas for deployments and callbacks. The deploy script provisions the other two wallets when configured.
+3. Run the preflight, then deploy. Reuse the same ignored journal if an RPC or process interruption leaves a transaction pending.
+
+```sh
+node scripts/deploy.mjs --check
+node scripts/deploy.mjs
+FILLHEDGE_BENCHMARK_N=3 FILLHEDGE_BENCHMARK_SCENARIOS=0,0,1 \
+  FILLHEDGE_BENCHMARK_OUTPUT=evidence/smoke.json node scripts/benchmark.mjs
+```
+
+4. Confirm two executed buybacks and one cap refusal in the smoke output. Verify the maker and reserve balance changes with the recorded receipts. Use the official faucets and documented callback funding routes if a network reports insufficient funds.
+5. Point the hosting project at `web/`. Deploy the generated manifest with the build. Supply only the sponsor key and the printed `FILLHEDGE_SPONSOR_MAX_NONCE` to the server environment. Keep the deployer and benchmark keys in the operator environment. The sponsored route checks that it is signing for Base Sepolia and enforces the sponsor's finite nonce budget.
+6. Run both scenarios with a fresh browser through both entry paths. Verify that the pool, desk, vault, and every receipt link open on the expected explorers.
+
+[Full operator runbook](scripts/README.md) · [Reactive testnet funding](https://dev.reactive.network/reactive-mainnet#get-testnet-react)
+
+## Measure what Omni buys
+
+Use a second seeded deployment for the 30-trial benchmark and the competing-swap experiment. The benchmark measures the whole loop from the Base origin to the Unichain callback and records every attempt, with the Lasna request between them. It reports sample counts, p50, p95, timeouts, and the share observed within five seconds.
+
+- **Block clocks** are read from the three receipts. Cross-chain rounding and clock skew can affect the measured deltas.
+- **RPC observation** uses a single monotonic clock for all three independently polled legs. It includes the public RPC and polling delay that an observer experiences.
+- **Price movement** uses an actual Uniswap v3 trade on the seeded benchmark pool. The early case buys back within cap. The later case uses the same output and cap after the competing swap pushes the quote above it. The experiment saves the quote snapshots, the swap receipt, and the absence or presence of intervening liquidity changes.
+
+Publish the verified `evidence/benchmark.json` and `evidence/reprice.json` under `web/public/evidence/` when releasing the site. Keep raw files in the repository so judges can reproduce the numbers and compare the hashes. [Benchmark commands and settings](scripts/README.md#measure-live-latency-and-repricing) · [Track rules](https://blog.reactive.network/reactive-omni-buildathon-thirty-days-to-find-out-what-one-second-buys/)
+
+## Verify locally
+
+```sh
+npm --prefix contracts test
+npm --prefix contracts run test:coverage
+node scripts/test-uniswap.mjs
+node --test scripts/operator.test.mjs
+npm --prefix web test
+npm --prefix web run typecheck
+npm --prefix web run build
+```
+
+The unit suite covers quote pricing and balances, callback identity, origin filtering, expiry, repeats, reserve limits, and cap refusal. The Uniswap test verifies pinned upstream package artifacts, deploys them in the Foundry EVM, seeds a pool, and exercises two real swaps, including a competing trade that raises the price. Its callback caller is part of the local fixture. Live execution evidence uses the native Omni system and transaction receipts from all three testnets.
+
+| Symptom | Check |
+| --- | --- |
+| UI shows preview mode | Build with a verified `web/deployments.json`. |
+| Base transaction reverted | Check the selected chain, buyer's DemoUSD balance, allowance, and available desk inventory. |
+| Sale confirmed, Lasna missing | Check the subscription emitter and topic, reactor funding and debt, and indexed request logs. |
+| Lasna confirmed, destination missing | Check the configured proxy and target, Unichain native gas funding, the delivery receipt, and the requested gas limit. |
+| Destination result is a decline | Read its outcome code, deadline, current pool quote, and reserve. The Base trade still settled. |
+| Sponsored runs unavailable | Check the server-only sponsor key, nonce ceiling, ETH balance, DemoUSD allowance, and deployment manifest. Try the connected-wallet path. |
+
+## Buildathon submission
+
+| Criterion | Evidence to show |
+| --- | --- |
+| **Execution** | Funded contracts and pool, two different terminal outcomes, and linked Base → Lasna → Unichain receipts. |
+| **Integration** | The authenticated Lasna request selects the destination and carries the actual fill terms. The callback executes the Uniswap leg. |
+| **Usefulness** | Compare the maker's open inventory and spread before and after a price move. |
+| **Craft** | Run either entry path from the public UI. Verify the result against explorers, tests, and this runbook. |
+
+Record a video under three minutes. Show the sponsored buyback, a connected-wallet cap refusal, the three receipts, and the repricing evidence. Submit the public repository, deployed addresses and proof hashes with the video. [DoraHacks](https://dorahacks.io/hackathon/reactive-omni-buildathon/detail)
