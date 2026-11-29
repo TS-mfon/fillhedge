@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { MOTION_QUERY, wordsInView } from "./type-layout.js";
 
-const words = "Follow the sale from its Base quote to the final buyback receipt on Unichain.".split(" ");
+const words = "A buyer pays the maker on Base. A separate purchase can restore the maker’s inventory on Unichain.".split(" ");
 
 export function FlowLede() {
   const lede = useRef<HTMLParagraphElement>(null);

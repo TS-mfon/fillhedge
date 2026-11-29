@@ -4,7 +4,7 @@
 
 - **Track** · Reactive Omni Buildathon, Every Second Counts
 - **Networks** · Base Sepolia 84532 → Reactive Lasna 5318007 → Unichain Sepolia 1301
-- **Judge site** · [Maker desk](https://fillhedge.vercel.app/maker) · [Sponsored presets](https://fillhedge.vercel.app/app) · [Receipt lookup](https://fillhedge.vercel.app/evidence)
+- **Testnet app** · [Maker Dashboard](https://fillhedge.vercel.app/maker) · [Marketplace](https://fillhedge.vercel.app/marketplace) · [Interactive demo](https://fillhedge.vercel.app/app) · [Activity](https://fillhedge.vercel.app/activity)
 - **Deployment and addresses** · [Maker contracts and funding](web/maker-deployments.json) · [Preset contracts and pool](web/deployments.json)
 - **Design** · [Product-specific landing and app brief](docs/ui-spec.md)
 
@@ -34,12 +34,14 @@ A spot market maker selling from inventory becomes short that amount relative to
 
 The origin sale settles immediately. The buyback is a separate transaction. If the cap, deadline, or reserve blocks the second leg, the maker keeps the sale proceeds and the inventory exposure stays open. Tokens are held locally on each chain, and the callback carries the trade instructions. This build trades one synthetic pair, DemoETH and DemoUSD.
 
-## Set and test your own rule
+## List inventory and complete a purchase
 
-1. Open the **Maker desk** and connect a wallet with Base Sepolia and Unichain Sepolia ETH for gas. Claim **2 DemoETH** on Base. Switch to Unichain and claim **5,000 DemoUSD** for your hedge reserve. Each allotment is available once per wallet while the faucet has funds.
-2. Switch to Base and publish your quote. The default example lists 2 DemoETH at 2,050 DemoUSD per DemoETH. Set the minimum hedge size, maximum buyback price per DemoETH, and a window from 1 to 3,600 seconds. The enable switch controls whether fills can trigger buybacks.
-3. Open **Buy from your quote** to self-test, or copy the buyer link for a second wallet. Claim Base DemoUSD if needed, enter **0.5 DemoETH**, and approve and submit the fill. At a 1 DemoETH minimum, the sale receipt records a below-minimum fill.
-4. Edit the quote and lower the minimum to **0.5 DemoETH**. Save, then submit another **0.5 DemoETH** fill. Open **Transaction proof** to see the Base event, Lasna request, and Unichain buyback. A self-test uses the same wallet for both Base transfers and still spends the configured Unichain reserve if the hedge executes.
+1. Open **Maker Dashboard** and connect an Ethereum wallet. Use the Base funding card to claim **2 DemoETH** to sell. Use the Unichain reserve card to claim **5,000 DemoUSD** for buybacks. Each claim needs native testnet ETH on its own network and is available once per wallet while funds remain. [Base Sepolia gas guide](https://docs.base.org/get-started/get-funds)
+2. Enter the amount to sell, asking price, minimum qualifying purchase, maximum buyback price per DemoETH, and time limit. Select **Review listing**, then confirm the approval and publication in your wallet. The maker can publish one listing at a time.
+3. Share the listing link with the buyer. In **Marketplace**, the buyer can also open the listing by entering the maker’s address. The buyer reviews a quantity and total payment, claims Base DemoUSD if needed, then confirms the purchase. The buyer receives DemoETH on Base and can share their Base sale receipt.
+4. Open the sale receipt in **Activity**. A 0.5 DemoETH purchase below a 1 DemoETH minimum settles without a buyback. With the minimum lowered to 0.5 DemoETH, a later purchase of the same size qualifies. Check the outcome and open **Show technical details** to verify the individual transactions.
+
+The Maker Dashboard includes an optional same-wallet test under **Testing options**. This uses the same wallet for both sides of the Base transaction. An executed buyback still spends the maker’s Unichain reserve.
 
 The live smoke test used separate maker and buyer wallets. The first fill settled below the threshold. After the edit, the second fill bought exactly 0.5 DemoETH for 1,003.862130 DemoUSD in three seconds by block timestamp. [Below-minimum proof](https://fillhedge.vercel.app/evidence?tx=0x58864f75e597da26c316fa8606106d672055d86654f2b1752d4112831fe7afe0) · [Edited-rule proof](https://fillhedge.vercel.app/evidence?tx=0x4017bae8cfde809a32cd9a3f0c9126167455e5465fc7295558e5367588035d3a) · [Raw report](evidence/maker-smoke.json)
 
@@ -47,13 +49,12 @@ The maker can deposit or withdraw DemoUSD from their reserve. Keep enough reserv
 
 ## Run the sponsored presets
 
-1. Open **Trading desk** and select **Standard buyback**. Use the sponsored wallet or switch a connected wallet to Base Sepolia. The connected path can claim 5,000 DemoUSD from the desk, enough for both scenarios, and approves only the next fill amount when required.
-2. Confirm that the origin sale transferred one DemoETH to the taker and 2,050 DemoUSD to the maker. The timeline then links to the Lasna request and the Unichain callback.
-3. Verify that the standard callback bought exactly one DemoETH for the maker, within its 2,030 DemoUSD cap. The result card shows hedge cost, remaining exposure, and the spread before gas.
-4. Select **Tight spending cap** and run the same sale with a 1,950 DemoUSD cap. At the seeded pool price, the callback records a rejected swap, buys zero, and debits zero DemoUSD from the hedge reserve. The Base sale remains visible.
-5. Copy the receipt link or paste the Base transaction hash on **Evidence**. Open the three network explorers to check the receipt trail independently.
+1. Open the **Demo**, choose **Profitable Buyback**, and select **Try the example**. **We pay the gas** uses funded test accounts. **Use my wallet** lets you act as the buyer with Base Sepolia ETH and DemoUSD.
+2. Follow the sale of 1 DemoETH for 2,050 DemoUSD and the separate buyback attempt. A completed buyback shows actual spending and spread before gas.
+3. Choose **Slippage Protection** to try the same sale with a 1,950 DemoUSD cap. A refusal leaves the Base sale settled. The result shows the reserve spend and any inventory still missing.
+4. Copy the receipt link or paste the Base transaction hash in **Activity**. Use **Show technical details** to verify the transactions in the network explorers.
 
-| Term | Standard buyback | Tight spending cap |
+| Term | Profitable Buyback | Slippage Protection |
 | --- | --- | --- |
 | Taker receives on Base | 1 DemoETH | 1 DemoETH |
 | Maker receives on Base | 2,050 DemoUSD | 2,050 DemoUSD |
@@ -129,12 +130,15 @@ The app verifies the emitting addresses against the manifest. It correlates the 
 | URL | What to use it for |
 | --- | --- |
 | `/` | Product overview, walkthrough, and launch links |
-| `/app` | Execute a sponsored or connected-wallet fill, inspect balances, and watch receipts |
+| `/app` | Try a sponsored or connected-wallet test sale and see the buyback outcome |
 | `/app?tx=0x...` | Open a shareable run by its Base transaction hash |
-| `/maker` | Publish and edit a quote, change the reserve, and run a same-wallet test |
-| `/maker?maker=0x...` | Review and buy from a specific maker's current quote |
-| `/architecture` | Contracts, asset movements, callback trust, and failure handling |
-| `/evidence` | Look up three-chain receipts, inspect benchmark and repricing data |
+| `/maker` | Claim inventory, fund a reserve, publish or edit a listing, and share it |
+| `/marketplace` | Find a listing by maker address or link |
+| `/marketplace/0x...` | Review and purchase from a maker’s current listing |
+| `/maker?maker=0x...` | Redirect an existing shared listing link to its purchase page |
+| `/activity` | Follow a known sale and any buyback with a receipt link or Base hash |
+| `/architecture` | Learn the workflow and expand **For developers** to inspect the contracts |
+| `/evidence` | Look up receipts and inspect benchmark and repricing data |
 | `GET /api/demo` | Check if the hosted sponsor is configured |
 | `POST /api/demo` | Submit a sponsored fill with JSON `{"scenario":0}` or `{"scenario":1}`. Returns the Base hash. |
 | `GET /api/run?hash=0x...` | Read `origin`, `reactive`, and `callback` records with timestamps and raw token units. A leg is null while its receipt is unavailable. |

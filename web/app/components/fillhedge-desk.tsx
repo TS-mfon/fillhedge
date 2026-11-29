@@ -8,6 +8,7 @@ import {
   displayUnits, ETH_DECIMALS, explorers, quoteScenarios, readTransactionHash,
   SALE_AMOUNT, SALE_PROCEEDS, shortAddress, USD_DECIMALS, type Scenario,
 } from "../../lib/demo-model";
+import { demoScenarios } from "../../lib/receipt-presentation";
 import {
   baseChain, claimDemoUsd, fillFromWallet, injectedProvider, readBaseBalances, readVaultReserve, readWalletBalances, walletError,
 } from "../../lib/wallet";
@@ -49,18 +50,18 @@ export function FillHedgeDesk({ deployment, initialHash, invalidInitialHash }: {
   const cap = quoteScenarios[scenario].cap;
 
   async function sponsoredFill() {
-    setProgress("Submitting the sponsored fill…");
+    setProgress("Submitting the test sale…");
     const response = await fetch("/api/demo", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ scenario }),
     });
     const data: unknown = await response.json();
-    if (!response.ok) throw new Error(responseError(data, "The sponsor could not submit the fill."));
+    if (!response.ok) throw new Error(responseError(data, "We couldn’t submit the test sale. Try again or use your wallet."));
     const transaction = data && typeof data === "object" && "hash" in data ? readTransactionHash(data.hash) : null;
-    if (!transaction) throw new Error("The sponsor returned an invalid transaction hash.");
+    if (!transaction) throw new Error("We couldn’t read the transaction reference.");
     track(transaction);
-    setNotice({ kind: "success", message: "Sponsored fill submitted on Base Sepolia." });
+    setNotice({ kind: "success", message: "Test sale submitted. Follow its confirmation in the tracker." });
   }
 
   async function claim() {
@@ -70,30 +71,30 @@ export function FillHedgeDesk({ deployment, initialHash, invalidInitialHash }: {
     setProgress("Confirm the DemoUSD claim in your wallet…");
     await claimDemoUsd(provider, wallet.account, deployment.base.desk, (transaction) => {
       setClaimHash(transaction);
-      setProgress("Waiting for the DemoUSD claim receipt…");
+      setProgress("Waiting for your DemoUSD…");
     });
     setBalanceRefresh((value) => value + 1);
-    setNotice({ kind: "success", message: "DemoUSD claimed on Base Sepolia." });
+    setNotice({ kind: "success", message: "5,000 DemoUSD is ready to use on Base Sepolia." });
   }
 
   async function walletFill() {
     const provider = injectedProvider();
-    if (!provider || !wallet.account || !deployment) throw new Error("Reconnect your wallet to fill the quote.");
+    if (!provider || !wallet.account || !deployment) throw new Error("Reconnect your wallet to buy DemoETH.");
     setProgress("Checking DemoUSD approval…");
     const transaction = await fillFromWallet(provider, wallet.account, deployment.base, scenario, setProgress);
     track(transaction);
-    setNotice({ kind: "success", message: "Wallet fill submitted on Base Sepolia." });
+    setNotice({ kind: "success", message: "Purchase submitted. Follow its confirmation in the tracker." });
   }
 
   function resolveAction(): EntryAction {
-    if (!deployment) return { label: "Waiting for deployment", note: "Preview quote terms until testnet contracts are available." };
+    if (!deployment) return { label: "Demo opening soon", note: "You can review the examples now." };
     if (mode === "sponsored") {
-      if (sponsorStatus === "checking") return { label: "Checking sponsor…" };
-      if (sponsorStatus === "error") return { label: "Check sponsor again", perform: async () => retrySponsor(), note: "Couldn’t check the sponsor’s status." };
-      if (sponsorStatus === "unavailable") return { label: "Sponsor unavailable", note: "Choose connected wallet to submit your own fill." };
-      return { label: "Run sponsored hedge", perform: sponsoredFill, note: "The sponsor provides DemoUSD and pays the Base gas fee." };
+      if (sponsorStatus === "checking") return { label: "Checking demo availability…" };
+      if (sponsorStatus === "error") return { label: "Check demo availability again", perform: async () => retrySponsor(), note: "We couldn’t check whether the gas-free demo is available." };
+      if (sponsorStatus === "unavailable") return { label: "Gas-free demo unavailable", note: "Choose Use my wallet to try the same example." };
+      return { label: "Try the example", perform: sponsoredFill };
     }
-    if (!wallet.account) return { label: "Connect wallet", perform: wallet.connect, note: "Use an Ethereum wallet with Base Sepolia ETH for gas." };
+    if (!wallet.account) return { label: "Connect wallet", perform: wallet.connect };
     if (wallet.chainId !== baseChain.id) return { label: "Switch to Base Sepolia", perform: wallet.switchNetwork };
     if (!walletValues) {
       return walletBalance?.status === "error"
@@ -101,9 +102,9 @@ export function FillHedgeDesk({ deployment, initialHash, invalidInitialHash }: {
         : { label: "Reading wallet balances…" };
     }
     if (walletValues.gas === 0n) return { label: "Wallet needs Base Sepolia ETH", note: "Add Base Sepolia ETH to your wallet to pay for gas." };
-    if (walletValues.usd >= SALE_PROCEEDS) return { label: "Fill quote", perform: walletFill, note: "Approve DemoUSD if prompted, then confirm the fill." };
-    if (walletValues.claimed) return { label: "Wallet needs DemoUSD", note: "This address already claimed DemoUSD. Add 2,050 DemoUSD or choose sponsored mode." };
-    return { label: "Get 5,000 DemoUSD", perform: claim, note: "Claim DemoUSD once per wallet for the demo quote." };
+    if (walletValues.usd >= SALE_PROCEEDS) return { label: "Buy 1 DemoETH", perform: walletFill, note: "Approve DemoUSD if prompted, then confirm the purchase." };
+    if (walletValues.claimed) return { label: "Wallet needs DemoUSD", note: "This wallet already claimed DemoUSD. Add 2,050 DemoUSD or use the gas-free example." };
+    return { label: "Claim 5,000 DemoUSD", perform: claim, note: "Each wallet can claim test funds once." };
   }
 
   const action = resolveAction();
@@ -133,49 +134,52 @@ export function FillHedgeDesk({ deployment, initialHash, invalidInitialHash }: {
       <div className="desk-grid">
         <section className="desk-panel quote-panel" aria-labelledby="quote-title">
           <div className="panel-heading">
-            <h2 id="quote-title">Run a hedge</h2>
-            <p>Choose the most the vault can pay to buy back 1 DemoETH.</p>
+            <h2 id="quote-title">1. SIMULATE A BUYER FILL</h2>
+            <p>Trigger a test sale of 1 DemoETH on Base to watch the automated buyback.</p>
           </div>
 
           <fieldset className="scenario-field" disabled={Boolean(progress)}>
-            <legend>Scenario</legend>
+            <legend>Choose an example</legend>
             <div className="scenario-options">
               {quoteScenarios.map((option) => (
                 <label className="scenario-option" key={option.id}>
                   <input type="radio" name="scenario" value={option.id} checked={scenario === option.id} onChange={() => setScenario(option.id)} />
                   <span className="scenario-option-body">
                     <span className="radio-mark" aria-hidden="true" />
-                    <span><strong>{option.title}</strong><small>{displayUnits(option.cap, USD_DECIMALS)} DemoUSD cap</small></span>
+                    <span><strong>{demoScenarios[option.id].title}</strong><small>{displayUnits(option.cap, USD_DECIMALS)} DemoUSD cap · {demoScenarios[option.id].expectation}</small></span>
                   </span>
                 </label>
               ))}
             </div>
           </fieldset>
 
-          <dl className="quote-ticket" aria-label={deployment ? "Quote terms" : "Preview quote terms"}>
-            <div><dt>Quote size</dt><dd>{displayUnits(SALE_AMOUNT, ETH_DECIMALS)} <span>DemoETH</span></dd></div>
-            <div><dt>Sale proceeds</dt><dd>{displayUnits(SALE_PROCEEDS, USD_DECIMALS)} <span>DemoUSD</span></dd></div>
-            <div><dt>Hedge cap</dt><dd>{displayUnits(cap, USD_DECIMALS)} <span>DemoUSD</span></dd></div>
+          <dl className="quote-ticket" aria-label="Test sale terms">
+            <div><dt>Sold on Base</dt><dd>{displayUnits(SALE_AMOUNT, ETH_DECIMALS)} <span>DemoETH</span></dd></div>
+            <div><dt>Revenue on Base</dt><dd>{displayUnits(SALE_PROCEEDS, USD_DECIMALS)} <span>DemoUSD</span></dd></div>
+            <div><dt>Max Buyback Cost</dt><dd>{displayUnits(cap, USD_DECIMALS)} <span>DemoUSD</span></dd></div>
           </dl>
-          <p className="quote-context">The pool’s target starting price is 2,000 DemoUSD per DemoETH.</p>
 
           <fieldset className="entry-field" disabled={Boolean(progress)}>
-            <legend>How to submit</legend>
+            <legend>Who plays the buyer?</legend>
             <div className="entry-options">
-              <label><input type="radio" name="entry-mode" checked={mode === "sponsored"} onChange={() => changeMode("sponsored")} /><span>Sponsored</span></label>
-              <label><input type="radio" name="entry-mode" checked={mode === "wallet"} onChange={() => changeMode("wallet")} /><span>Connected wallet</span></label>
+              <label><input type="radio" name="entry-mode" checked={mode === "sponsored"} onChange={() => changeMode("sponsored")} /><span>We pay the gas</span></label>
+              <label><input type="radio" name="entry-mode" checked={mode === "wallet"} onChange={() => changeMode("wallet")} /><span>Use my wallet</span></label>
             </div>
           </fieldset>
+          <p className="action-hint">
+            {mode === "sponsored" ? "Funded test accounts play the maker and buyer. We cover the fees for the real testnet transactions."
+              : "Your wallet buys from the demo maker. You’ll need Base Sepolia ETH for transaction fees."}
+          </p>
 
           {wallet.account ? (
             <p className="wallet-state">
-              <a href={`${explorers.base}/address/${wallet.account}`} title={wallet.account} target="_blank" rel="noreferrer">{shortAddress(wallet.account)}</a>
+              <span title={wallet.account}>{shortAddress(wallet.account)}</span>
               {walletValues ? <span>{displayUnits(walletValues.usd, USD_DECIMALS)} DemoUSD</span> : null}
             </p>
           ) : null}
 
           <div className="entry-action">
-            <button className="primary-button" type="button" aria-disabled={!action.perform || Boolean(progress)} onClick={() => void startAction()}>
+            <button className={mode === "sponsored" ? "primary-button" : "secondary-button"} type="button" aria-disabled={!action.perform || Boolean(progress)} onClick={() => void startAction()}>
               {progress || action.label}
             </button>
             {progress ? <p className="sr-only" role="status">{progress}</p> : notice ? (
@@ -184,13 +188,16 @@ export function FillHedgeDesk({ deployment, initialHash, invalidInitialHash }: {
               </p>
             ) : action.note ? <p className="action-hint">{action.note}</p> : null}
             {claimHash && progress ? <a className="receipt-shortcut" href={`${explorers.base}/tx/${claimHash}`} target="_blank" rel="noreferrer">View DemoUSD claim</a> : null}
-            {hash && deployment ? <a className="receipt-shortcut" href="#proof-title">View transaction proof</a> : null}
+            {hash && deployment ? <a className="receipt-shortcut" href="#proof-title">See what happened</a> : null}
           </div>
         </section>
 
-        <ProofTrail hash={hash} proof={proof} enabled={Boolean(deployment)} error={proofError} lookup={track} reload={reload} invalidInitialHash={invalidInitialHash} />
+        <ProofTrail hash={hash} proof={proof} enabled={Boolean(deployment)} error={proofError} lookup={track} reload={reload} invalidInitialHash={invalidInitialHash} demo />
       </div>
-      <BalancePanel deployment={deployment} desk={desk} vault={vault} account={wallet.account} wallet={walletBalance} refresh={() => setBalanceRefresh((value) => value + 1)} />
+      <details className="lookup demo-balances">
+        <summary>View test account balances</summary>
+        <BalancePanel deployment={deployment} desk={desk} vault={vault} account={wallet.account} wallet={walletBalance} refresh={() => setBalanceRefresh((value) => value + 1)} />
+      </details>
     </>
   );
 }

@@ -1,0 +1,40 @@
+.content { display: grid; gap: clamp(1rem, 2.6vw, 1.75rem); }
+.content > a { justify-self: start; }
+.heading { display: grid; gap: .6rem; }
+.heading h1 {
+  color: var(--fh-ink);
+  font: 600 clamp(2.75rem, 7vw, 5rem)/1 var(--fh-display);
+  text-transform: uppercase;
+}
+.heading p { max-width: 49ch; color: var(--fh-muted); }
+.form { display: grid; gap: .85rem; margin-block-start: 1rem; }
+.field { display: grid; min-width: 0; gap: .42rem; font-weight: 600; }
+.field small { color: var(--fh-muted); font-weight: 400; }
+.field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .6rem .75rem;
+  border: 1px solid var(--fh-line);
+  background: var(--fh-header);
+  color: var(--fh-ink);
+  font: inherit;
+}
+.field input[aria-invalid="true"] { border-color: var(--fh-error); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-block-start: .7rem; }
+.check { display: flex; align-items: flex-start; gap: .55rem; color: var(--fh-muted); }
+.check input { flex: none; margin-block-start: .25rem; accent-color: var(--fh-accent); }
+.amounts { display: grid; gap: .55rem; margin-block: .8rem; }
+.amounts div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem .75rem;
+  min-width: 0;
+  padding-block-end: .55rem;
+  border-bottom: 1px solid var(--fh-line);
+}
+.amounts dt { color: var(--fh-muted); }
+.amounts dd { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; font-weight: 600; }
+.receipt { margin-block-start: 1rem; }
+.receipt a { overflow-wrap: anywhere; }

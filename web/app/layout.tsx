@@ -5,8 +5,8 @@ import "./interior.css";
 import "./desk.css";
 
 export const metadata: Metadata = {
-  title: "FillHedge | Cross-chain hedge desk",
-  description: "Fill a quote on Base Sepolia and trace the Reactive hedge to Unichain Sepolia.",
+  title: "FillHedge | Automatic inventory buybacks",
+  description: "List DemoETH on Base Sepolia and automatically attempt to buy it back on Unichain within your spending limit.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

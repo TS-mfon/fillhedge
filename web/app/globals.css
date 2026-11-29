@@ -105,7 +105,8 @@ button[aria-disabled="true"], button:disabled { cursor: default; }
   transform: skewX(-28deg);
 }
 .fh-wordmark-symbol i + i { width: 15px; }
-.fh-header nav { display: flex; align-self: stretch; gap: clamp(18px, 3.2vw, 54px); }
+.fh-nav-desktop { display: flex; align-self: stretch; gap: clamp(12px, 2.1vw, 38px); }
+.fh-nav-mobile { display: none; }
 .fh-header nav a {
   display: flex;
   align-items: center;
@@ -138,12 +139,42 @@ button[aria-disabled="true"], button:disabled { cursor: default; }
 }
 .fh-header .fh-header-action:hover { background: var(--fh-accent); color: var(--fh-header); }
 
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   :root { --fh-header-height: 60px; }
   .fh-header-inner { width: calc(100% - 30px); grid-template-columns: 1fr auto; gap: 12px; }
-  .fh-header .fh-header-action { display: none; }
-  .fh-header nav { gap: clamp(12px, 3vw, 20px); }
-  .fh-header nav a { font-size: 11px; }
+  .fh-header .fh-header-action, .fh-nav-desktop { display: none; }
+  .fh-nav-mobile { display: block; }
+  .fh-nav-mobile summary {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    min-height: 44px;
+    padding-inline: 0.6rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+  .fh-nav-mobile summary::-webkit-details-marker { display: none; }
+  .fh-nav-mobile summary::after {
+    content: "";
+    width: 0.45em;
+    height: 0.45em;
+    border-bottom: 1px solid currentColor;
+    border-right: 1px solid currentColor;
+    transform: rotate(45deg) translateY(-0.1em);
+  }
+  .fh-nav-mobile[open] summary::after { transform: rotate(225deg); }
+  .fh-nav-mobile nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    max-height: calc(100dvh - var(--fh-header-height));
+    overflow-y: auto;
+    padding: 0.5rem 1rem 1rem;
+    background: var(--fh-header);
+    border-block: 1px solid var(--fh-line);
+  }
+  .fh-nav-mobile nav a { justify-self: start; padding-inline: 0.5rem; font-size: 0.9rem; }
   .fh-wordmark { font-size: 23px; }
   .fh-wordmark-symbol { width: 21px; margin-inline-end: 6px; }
   .fh-wordmark-symbol i { width: 18px; height: 6px; }
@@ -152,7 +183,6 @@ button[aria-disabled="true"], button:disabled { cursor: default; }
 
 @media (max-width: 350px) {
   .fh-header-inner { width: calc(100% - 20px); gap: 8px; }
-  .fh-header nav { gap: 10px; }
   .fh-wordmark { font-size: 20px; }
   .fh-wordmark-symbol { display: none; }
 }

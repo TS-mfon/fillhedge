@@ -3,27 +3,29 @@
 import { useState } from "react";
 import type { Deployment } from "../../lib/demo-deployment";
 import { explorers, networkNames } from "../../lib/demo-model";
+import type { MakerDeployment } from "../../lib/maker-deployment";
 import { ParticleField, type ParticleStage } from "./particle-field";
 
 const chapters = [
   {
-    stage: 0, number: "01", network: "base", contract: "QuoteDesk", title: "Fill the quote", event: "QuoteFilled",
-    text: "QuoteDesk transfers 1 DemoETH to the buyer and 2,050 DemoUSD from the buyer to the market maker. The fill event carries the unique fill ID, exact buyback size, spend cap, and a ten-second deadline.",
+    stage: 0, number: "01", network: "base", contract: "MakerQuoteDesk", preset: "QuoteDesk", title: "Settle the Base sale", event: "MakerQuoteFilled",
+    text: "MakerQuoteDesk checks the reviewed quote revision and available inventory, transfers DemoETH to the buyer and DemoUSD to the maker, and records the sale. The event snapshots the configured minimum, eligibility decision, exact quantity, spending limit, and deadline.",
   },
   {
-    stage: 1, number: "02", network: "lasna", contract: "HedgeReactor", title: "Relay the fill", event: "HedgeRequested",
-    text: "HedgeReactor only accepts logs from the Lasna system and checks the source chain, desk address, and event signature. It sends one Omni callback per fill ID with the original transaction hash, buyback size, cap, and deadline.",
+    stage: 1, number: "02", network: "lasna", contract: "MakerHedgeReactor", preset: "HedgeReactor", title: "Request the buyback", event: "HedgeRequested",
+    text: "Omni subscribes to the Base desk and the eligible decision topic. The reactor authenticates the Lasna system and verifies the source before dispatching one callback per fill ID with the maker address, Base transaction hash, quantity, cap, and deadline.",
   },
   {
-    stage: 2, number: "03", network: "unichain", contract: "HedgeVault", title: "Buy it back", event: "HedgeResult",
-    text: "HedgeVault authenticates the Omni proxy and requesting reactor, then checks the deadline, reserve, and fill ID. Its capped exact-output swap sends 1 DemoETH directly to the market maker and records one outcome per fill.",
+    stage: 2, number: "03", network: "unichain", contract: "MakerHedgeVault", preset: "HedgeVault", title: "Settle the Unichain result", event: "HedgeResult",
+    text: "The vault checks the official callback proxy, the injected reactor address, the deadline, and the maker’s reserve. It approves a capped Uniswap v3 exact-output swap, pays the maker the DemoETH, and records one outcome per fill.",
   },
 ] as const;
 
-export function ArchitectureStory({ deployment }: { deployment: Deployment | null }) {
+export function ArchitectureStory({ deployment, makerDeployment }: { deployment: Deployment | null; makerDeployment: MakerDeployment | null }) {
   const [stage, setStage] = useState<ParticleStage>(0);
   const [paused, setPaused] = useState(false);
-  const addresses = [deployment?.base.desk, deployment?.lasna.reactor, deployment?.unichain.vault];
+  const makerAddresses = [makerDeployment?.base.desk, makerDeployment?.lasna.reactor, makerDeployment?.unichain.vault];
+  const demoAddresses = [deployment?.base.desk, deployment?.lasna.reactor, deployment?.unichain.vault];
 
   return (
     <>
@@ -37,20 +39,12 @@ export function ArchitectureStory({ deployment }: { deployment: Deployment | nul
         </div>
 
         <div className="fh-story-content">
-          <div className="site-width fh-story-hero fh-story-section" data-particle-stage="0">
+          <div className="site-width fh-story-tech-title" data-particle-stage="0">
             <div>
-              <p className="fh-eyebrow">Cross-chain architecture</p>
-              <h1 aria-label="Follow the fill.">
-                <span className="fh-reveal-line" aria-hidden="true"><span>Follow</span></span>
-                <span className="fh-reveal-line" aria-hidden="true"><span className="fh-outline">the fill.</span></span>
-              </h1>
-              <p className="fh-story-lede">A filled quote on Base starts an inventory buyback on Unichain. Reactive carries the instruction between them.</p>
-              <div className="fh-story-actions">
-                <a className="fh-link-secondary" href="#base-fill">See how it works <span aria-hidden="true">↓</span></a>
-                <button className="fh-motion-toggle" type="button" onClick={() => setPaused((value) => !value)}>
-                  {paused ? "Resume motion" : "Pause motion"}
-                </button>
-              </div>
+              <h2>Contract sequence</h2>
+              <button className="fh-motion-toggle" type="button" onClick={() => setPaused((value) => !value)}>
+                {paused ? "Resume motion" : "Pause motion"}
+              </button>
             </div>
           </div>
 
@@ -63,9 +57,8 @@ export function ArchitectureStory({ deployment }: { deployment: Deployment | nul
                 <p className="fh-chapter-description">{chapter.text}</p>
                 <div className="fh-chapter-links">
                   <span className="fh-event-label"><span aria-hidden="true" /><code>{chapter.event}</code></span>
-                  <a href={addresses[chapter.stage] ? `${explorers[chapter.network]}/address/${addresses[chapter.stage]}` : explorers[chapter.network]} target="_blank" rel="noreferrer">
-                    {addresses[chapter.stage] ? `View ${chapter.contract}` : "Open explorer"} <span aria-hidden="true">↗</span>
-                  </a>
+                  {makerAddresses[chapter.stage] ? <a href={`${explorers[chapter.network]}/address/${makerAddresses[chapter.stage]}`} target="_blank" rel="noreferrer">{chapter.contract} <span aria-hidden="true">↗</span></a> : null}
+                  {demoAddresses[chapter.stage] ? <a href={`${explorers[chapter.network]}/address/${demoAddresses[chapter.stage]}`} target="_blank" rel="noreferrer">{chapter.preset} (demo) <span aria-hidden="true">↗</span></a> : null}
                 </div>
               </div>
             </section>

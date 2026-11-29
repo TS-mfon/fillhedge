@@ -54,6 +54,35 @@
 .environment-live .environment-dot { background: var(--fh-green); }
 .fh-tool-body { padding-block: 26px 60px; }
 
+.fh-journey-intro { padding-block: clamp(2rem, 5vw, 4.5rem) 1rem; display: grid; gap: 0.7rem; }
+.fh-journey-intro h1 {
+  font: 650 clamp(2.6rem, 5.4vw, 5rem)/1 var(--fh-display);
+  text-transform: uppercase;
+  letter-spacing: -0.04em;
+}
+.fh-journey-intro p { max-width: 62ch; color: var(--fh-muted); }
+.fh-activity-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.85fr); align-items: start; gap: 1rem; }
+.fh-verified-examples ul { display: grid; gap: 1rem; padding: 0; margin: 0; list-style: none; }
+.fh-verified-examples li + li { padding-block-start: 1rem; border-block-start: 1px solid var(--fh-line); }
+.fh-verified-examples li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+.fh-verified-examples li p { color: var(--fh-muted); }
+.fh-workflow-steps { display: grid; padding: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); list-style: none; gap: 1px; background: var(--fh-line); border: 1px solid var(--fh-line); }
+.fh-workflow-steps li { display: grid; align-content: start; gap: 0.45rem; padding: 1rem; background: var(--fh-surface); }
+.fh-workflow-steps li > p { color: var(--fh-muted); font-size: 0.86rem; }
+.fh-workflow-steps li > p:first-child { color: var(--fh-accent); }
+.fh-workflow-steps h2 { font: 650 1.3rem/1.2 var(--fh-display); }
+.fh-workflow-note { margin-block-start: 1.25rem; color: var(--fh-muted); max-width: 65ch; }
+.fh-developer-notes { border-block-start: 1px solid var(--fh-line); }
+.fh-developer-notes summary { padding-block: 1.25rem; font-weight: 650; cursor: pointer; }
+.fh-developer-intro { display: grid; gap: 0.5rem; padding-block: 0 1.5rem; }
+.fh-developer-intro p { max-width: 65ch; color: var(--fh-muted); }
+.fh-developer-intro a { justify-self: start; }
+.fh-story-tech-title { padding-block-start: 2rem; }
+.fh-story-tech-title h2 { font-size: clamp(2rem, 4vw, 3.5rem); }
+@media (max-width: 760px) {
+  .fh-activity-grid, .fh-workflow-steps { grid-template-columns: minmax(0, 1fr); }
+}
+
 .fh-particle-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .fh-particle-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .fh-particle-pointer { display: none; }

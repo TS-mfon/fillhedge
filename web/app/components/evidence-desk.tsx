@@ -5,6 +5,7 @@ import type { Hash } from "viem";
 import { fetchJson } from "../../lib/client-request";
 import { displayUnits, explorers, quoteScenarios, shortAddress, USD_DECIMALS } from "../../lib/demo-model";
 import { parseBenchmark, parseReprice, trialOutcomeLabels, type Benchmark, type EvidenceTrial, type Quantiles, type Reprice } from "../../lib/evidence-model";
+import type { ReceiptSharePage } from "../../lib/receipt-presentation";
 import { ProofTrail } from "./proof-trail";
 import { useReceiptLookup } from "./use-proof";
 
@@ -50,9 +51,14 @@ function useReport<T>(url: string, parse: (value: unknown) => T | null) {
   return { state, retry: () => { setState({ status: "loading" }); setRefresh((value) => value + 1); } };
 }
 
-export function EvidenceLookup({ initialHash, enabled, invalidInitialHash }: { initialHash: Hash | null; enabled: boolean; invalidInitialHash: boolean }) {
+export function EvidenceLookup({ initialHash, enabled, invalidInitialHash, sharePath }: {
+  initialHash: Hash | null;
+  enabled: boolean;
+  invalidInitialHash: boolean;
+  sharePath?: ReceiptSharePage;
+}) {
   const { hash, proof, reload, track, error } = useReceiptLookup(initialHash, enabled);
-  return <ProofTrail hash={hash} proof={proof} error={error} reload={reload} lookup={track} enabled={enabled} invalidInitialHash={invalidInitialHash} inlineLookup />;
+  return <ProofTrail hash={hash} proof={proof} error={error} reload={reload} lookup={track} enabled={enabled} invalidInitialHash={invalidInitialHash} sharePath={sharePath} inlineLookup />;
 }
 
 export function EvidenceReports() {

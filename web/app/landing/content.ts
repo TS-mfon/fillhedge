@@ -6,9 +6,9 @@ export const artwork = {
 };
 
 export const stages = [
-  { name: "Quote", chain: "Base Sepolia", art: "mesh", color: "#c9d4d0", text: "Publish a quote with your minimum hedge size, buyback limit, and deadline." },
-  { name: "Sale", chain: "Base Sepolia", art: "ribbon", color: "#d3bd9c", text: "The buyer pays 2,050 DemoUSD for 1 DemoETH." },
-  { name: "Relay", chain: "Reactive Lasna", art: "pinwheel", color: "#a1a9d7", text: "Reactive forwards the fill ID and hedge terms." },
-  { name: "Buyback", chain: "Unichain Sepolia", art: "mesh", color: "#b8cc98", text: "The vault requests exactly 1 DemoETH from Uniswap v3." },
-  { name: "Receipt", chain: "Unichain Sepolia", art: "pinwheel", color: "#00ff1f", text: "Read the buyback amount, spend, or refusal on-chain." },
+  { name: "Maker lists", chain: "Base Sepolia", art: "mesh", color: "#c9d4d0", text: "The maker sets a sale price, offers inventory, and chooses when to buy it back." },
+  { name: "Buyer purchases", chain: "Base Sepolia", art: "ribbon", color: "#d3bd9c", text: "The buyer receives DemoETH. The maker receives the payment." },
+  { name: "Reactive detects", chain: "Reactive Lasna", art: "pinwheel", color: "#a1a9d7", text: "Reactive sees that the sale met the maker’s rules and sends the buyback instruction." },
+  { name: "Buyback attempted", chain: "Unichain Sepolia", art: "mesh", color: "#b8cc98", text: "FillHedge tries to replace the amount sold using the maker’s Unichain reserve." },
+  { name: "Maker sees the result", chain: "Activity", art: "pinwheel", color: "#00ff1f", text: "The maker sees what was bought back, how much it cost, and any inventory still missing." },
 ] as const;

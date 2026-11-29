@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Landing } from "./landing/landing";
-import { getDeployment } from "../lib/demo-deployment";
 
 export const metadata: Metadata = {
-  title: "FillHedge | Replace the inventory you just sold",
-  description: "Follow a Base quote and its Reactive relay to an exact-output Uniswap v3 buyback on Unichain.",
+  title: "FillHedge | Automate your cross-chain inventory buybacks",
+  description: "List inventory on Base. When it sells, FillHedge attempts to buy back the same amount on Unichain within your spending limit.",
 };
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ tx?: string | string[] }> }) {
@@ -16,5 +15,5 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
     redirect(`/app?${query}`);
   }
 
-  return <Landing deployment={getDeployment()} />;
+  return <Landing />;
 }
