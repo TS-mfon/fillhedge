@@ -81,7 +81,10 @@ async function scanRange(client: typeof baseClient | typeof lasnaClient, key: st
   const cached = cursors.get(cursorKey);
   const fromBlock = cached !== undefined && cached <= tip ? cached : await first(tip);
   if (fromBlock > tip) return null;
-  const toBlock = fromBlock + 999n < tip ? fromBlock + 999n : tip;
+  // The public Base Sepolia RPC allows at most 200 blocks per eth_getLogs call.
+  const blockLimit = client.chain.id === baseClient.chain.id ? 200n : 1_000n;
+  const lastBlock = fromBlock + blockLimit - 1n;
+  const toBlock = lastBlock < tip ? lastBlock : tip;
   const next = toBlock < tip ? toBlock + 1n : toBlock - fromBlock > 3n ? toBlock - 3n : fromBlock;
   return { fromBlock, toBlock, advance: () => remember(cursors, cursorKey, next) };
 }

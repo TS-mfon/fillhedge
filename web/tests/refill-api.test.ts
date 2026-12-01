@@ -75,11 +75,12 @@ test('the matching Base refill remains visible during a Lasna receipt lookup fai
   t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const { id, method, params } = await new Request(input, init).json();
     let result: unknown;
-    if (method === 'eth_blockNumber') result = '0x5a';
+    if (method === 'eth_blockNumber') result = '0x900';
     else if (method === 'eth_getBlockByHash' || method === 'eth_getBlockByNumber') result = { timestamp: '0x7b' };
     else if (method === 'eth_getTransactionReceipt') {
       result = { status: '0x1', blockNumber: '0x58', blockHash: payment.blockHash, logs: [log(payment)] };
     } else if (method === 'eth_getLogs' && params[0].address === vault) {
+      assert.ok(BigInt(params[0].toBlock) - BigInt(params[0].fromBlock) < 200n, 'Base Sepolia rejects larger log searches');
       assert.deepEqual(params[0].topics.slice(1), [txHash, toHex(16, { size: 32 }), padHex(sender, { size: 32 })]);
       const [signature, origin, index] = callback.topics;
       result = [log({ ...callback, topics: [signature, origin, index, padHex(recipient, { size: 32 })] }), log(callback)];
