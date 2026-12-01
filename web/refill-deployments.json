@@ -1,0 +1,51 @@
+{
+  "base": {
+    "chainId": 84532,
+    "token": "0xB02eE68e815E839c7e2f24078cD030985EBD45d7",
+    "vault": "0x9c21eF0852A7568F667857eD1937b1dca1688924",
+    "startBlock": "65437693",
+    "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585"
+  },
+  "lasna": {
+    "chainId": 5318007,
+    "reactor": "0xE75abEd00b16895ECD7ef8A4f52c2Eb24482cd12",
+    "startBlock": "9585633",
+    "system": "0x8888888888888888888888888888888888888888"
+  },
+  "demo": {
+    "wallet": "0xd840de591ca826Bb6445DFBCD7BFbEb92e6b84f7",
+    "recipient": "0x743754e394495A748E4cd408cEda33B390B31823",
+    "maxNonce": 33
+  },
+  "fundingAtVerification": {
+    "walletBalance": "100000000",
+    "reserveBalance": "2400000000",
+    "faucetBalance": "12500000000",
+    "baseCredit": {
+      "balance": "0",
+      "reserve": "1000000000000000",
+      "debt": "0"
+    },
+    "lasnaCredit": {
+      "balance": "0",
+      "reserve": "731479900000000000",
+      "debt": "0"
+    }
+  },
+  "transactions": {
+    "base-refill-vault": "0x28711db5639d4348f397edaafef167a3b9fe5a1b612324c99debbd20fe02d7cd",
+    "lasna-refill-reactor": "0xbef73b5b65ef36265a5e056b36588c494af641173c1c45d6a9cab59af4cb435f",
+    "base-bind-refill-reactor": "0x7ae5ce0c80a735dcadd78de403860277a2c6b070bccf5e64dac048d5b89f71d6",
+    "base-fund-callback": "0x4b27ac5d04dc05a09e91dad63a198237f0aa1be9b5b284dfe2a1d31d129ded37",
+    "lasna-fund-reactor": "0x715e21cff88a693369012c31c8754b14dc7bd6d9d8c887c0dea25fbc1b8d59a4",
+    "base-mint-refill-faucet": "0x14ef4f5d8802651a039f0a8cd816d62c600f5888d1b92bf3ef1787be08604d4e",
+    "base-approve-refill-faucet": "0xf84b007b33ec770acefa649ee679e98f1a8970c8d9577447dbead0fd87f39778",
+    "base-fund-refill-faucet": "0x130eba6243c36b73ad1b4e8f2387eff751ffa050b24ae04a6e190109a8bd4ba0",
+    "base-fund-refill-sponsor-gas": "0x2793f11a9c5240850dcb5845ae3e1e7c2fd43540c09b6fb725d60916b7ba5103",
+    "base-fund-refill-visitor-gas": "0xf1393a49b82032a42204c6808432f4f22b4fcd0283a85f3de8bb87b75457724f",
+    "base-mint-refill-sponsor": "0x032672aa5df33ab88a8cdca07bedbe2d0b47433d01ac3c9cf8513ce0fb4e35b8",
+    "base-approve-refill-reserve": "0xd9c8c37d0033fa3353a03437482d1076b352b5451df5a55d2c3819b2ac4efb43",
+    "base-deposit-refill-reserve": "0x33c565a662fd5bebe1ab4d76361ec354e4169bf1a49d16a460695658249573a0",
+    "base-configure-refill-sponsor": "0xb98cd4e02763dad094bc250531982076aa38089825c33fe066ef2d4cda15eec5"
+  }
+}

@@ -10,6 +10,33 @@ npm --prefix contracts run build
 node --test scripts/operator.test.mjs
 ```
 
+## Deploy Wallet Refill
+
+Use the issuer of the existing Base Sepolia DemoUSD token as the deployer. It needs Base Sepolia ETH and Lasna lREACT. The wallet generator writes separate sponsor and smoke-test keys to an ignored, owner-readable `.env.refill.local` file and prints their addresses.
+
+```sh
+npm --prefix contracts run build
+node --test scripts/refill-operator.test.mjs
+node scripts/deploy-refill.mjs --prepare-wallets
+node scripts/deploy-refill.mjs --check
+node scripts/deploy-refill.mjs
+node scripts/smoke-refill.mjs
+```
+
+Deployment uses the native Base Sepolia callback proxy and the Lasna subscription service. It deploys and wires the vault and reactor, funds their native callback credit, funds the 250 DemoUSD claim, and sets up the sponsor's 25 DemoUSD minimum and 100 DemoUSD target. It publishes `web/refill-deployments.json` once Lasna acknowledges the sponsor's rule. Configure only `FILLHEDGE_REFILL_SPONSOR_PRIVATE_KEY` on the web host. The manifest's `demo.maxNonce` is an exclusive nonce ceiling derived from the mined setup transaction.
+
+| Setting | Default |
+| --- | --- |
+| `FILLHEDGE_REFILL_SPONSOR_RUNS` | 30 payments, with 80 DemoUSD reserved for each |
+| `FILLHEDGE_REFILL_SPONSOR_ETH` | 0.0005 Base Sepolia ETH |
+| `FILLHEDGE_REFILL_VISITOR_ETH` | 0.00015 Base Sepolia ETH |
+| `FILLHEDGE_REFILL_CALLBACK_ETH` | 0.001 Base Sepolia ETH |
+| `FILLHEDGE_REFILL_REACTOR_LREACT` | 0.75 Lasna lREACT |
+| `FILLHEDGE_REFILL_FAUCET_DEMO_USD` | 12,500 DemoUSD |
+| `FILLHEDGE_REFILL_SMOKE_TIMEOUT_MS` | 180,000 ms per receipt or registration |
+
+Run the smoke test before enabling the sponsor on the web host. It uses one sponsored payment, then claims funds and activates different settings for a separate wallet. Three ordinary payments from that wallet prove at-minimum zero spend, a successful refill, and insufficient-reserve zero spend. The script verifies settlement amounts and token transfers and writes the correlated receipts to `web/public/evidence/refill-smoke.json`. If a command is interrupted, rerun it with the same keys, build, and configuration. The ignored `.fillhedge-deployment-refill.json` and `.fillhedge-deployment-refill-smoke.json` journals record signed transactions before broadcast and resume from their receipts. [Reactive callback funding](https://dev.reactive.network/economy)
+
 ## Deploy and verify
 
 ```sh

@@ -1,5 +1,7 @@
 # FillHedge interface brief
 
+This brief describes the archived inventory buyback interface. The current home page and test flow are documented in [Wallet Refill](../README.md).
+
 Build a public landing page plus the trading, architecture, and evidence routes. The product is a prefunded testnet quote desk. A taker buys DemoETH on Base Sepolia, Reactive Lasna requests the hedge, and the Unichain callback attempts the exact-size buyback with the maker's spending cap. Use the two visual references as separate treatments of this same workflow.
 
 Every route provides links to the trading desk and evidence. Use the existing Next.js application, contracts, manifest, and receipt API. Load the motion layers progressively so the page text, controls, links, and transaction states are available as regular HTML.
@@ -57,4 +59,4 @@ Use a fixed Three.js cloud behind the content. On the architecture route, morph 
 
 ## Verification
 
-Check that `/`, `/app`, `/architecture`, and `/evidence` have no horizontal overflow from 320 px through 2560 px. Exercise keyboard navigation, native scrolling with reduced motion, unavailable assets, and a disabled WebGL context. Verify the landing CTA reaches the desk, direct receipt links load, and both testnet entry paths use the same deployed contracts. Use explorer receipts and published evidence for all live claims.
+Check that `/inventory`, `/app`, `/architecture`, and `/evidence` have no horizontal overflow from 320 px through 2560 px. Exercise keyboard navigation, native scrolling with reduced motion, unavailable assets, and a disabled WebGL context. Verify the landing CTA reaches the desk, direct receipt links load, and both testnet entry paths use the same deployed contracts. Use explorer receipts and published evidence for all live claims.
